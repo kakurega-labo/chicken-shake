@@ -1,0 +1,1276 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<title>チキンをシャケに</title>
+<meta name="description" content="鶏のあるところに、鮭を。精肉店、コンビニ、商店街、スーパー、サンタのそりまで。クリスマスの町中のチキンを、タップで無理やりシャケに変えていく。">
+<meta name="theme-color" content="#121B29">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://chicken-shake.pages.dev/">
+<meta property="og:title" content="チキンをシャケに">
+<meta property="og:description" content="鶏のあるところに、鮭を。精肉店、コンビニ、商店街、スーパー、サンタのそりまで。クリスマスの町中のチキンを、タップで無理やりシャケに変えていく。">
+<meta property="og:image" content="https://chicken-shake.pages.dev/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap">
+<style>
+/* Layout: 縦持ち1画面。タイトル → ステージをえらぶ → 各ステージ（上に看板、まん中に遊ぶ場所、下に時計と数）→ お客様の声 → 結果。 */
+:root{
+  color-scheme:dark;
+  --night:#121B29; --night-2:#1B2638; --wood:#6B4A2F; --wood-2:#4A3220;
+  --case:#F4EEE3; --case-line:#D9CFBF; --ink:#1E1B18; --paper:#FFF8EC;
+  --chicken:#C98A3E; --salmon:#EE7F55; --fat:#FFE6D6; --red:#C8402C; --green:#2F6B4F; --gold:#FFCF6E;
+  --f-disp:'Dela Gothic One','Hiragino Sans','Noto Sans JP',sans-serif;
+  --f-body:'Zen Kaku Gothic New','Hiragino Sans','Noto Sans JP',system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%}
+/* ダブルタップで拡大しない（スクロールする画面の中でも効くように、全部の要素に） */
+*{touch-action:manipulation}
+body{background:var(--night);color:var(--paper);font-family:var(--f-body);margin:0;overflow:hidden;-webkit-tap-highlight-color:transparent;
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+.app{height:100%;max-width:480px;margin:0 auto;display:flex;flex-direction:column;gap:10px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:10px 14px;position:relative}
+.stage{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px}
+
+/* ステージ1：看板と店主 */
+.front{display:flex;align-items:flex-end;gap:12px;margin-top:12px}
+.sign{flex:1;perspective:500px;min-width:0}
+.sign-in{position:relative;height:76px;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.5,1.6,.4,1)}
+.sign.flip .sign-in{transform:rotateX(180deg)}
+.face{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border-radius:6px;backface-visibility:hidden;
+  background:linear-gradient(180deg,var(--wood),var(--wood-2));border:3px solid #2C1D12;box-shadow:0 5px 0 #2C1D12}
+.face b{font-family:var(--f-disp);font-weight:400;font-size:34px;letter-spacing:.12em;color:var(--paper);line-height:1;white-space:nowrap}
+.face small{font-weight:900;font-size:11px;color:var(--gold);letter-spacing:.12em;white-space:nowrap;line-height:1}
+.face.back{transform:rotateX(180deg)}
+.face.back b{color:#BFE6FF}
+.boss{width:84px;flex:none;position:relative}
+.boss svg{width:100%;height:auto;display:block}
+.bubble{position:absolute;right:70px;top:-6px;background:var(--paper);color:var(--ink);font-weight:900;font-size:13px;line-height:1.35;
+  padding:6px 10px;border-radius:10px;white-space:nowrap;opacity:0;transform:translateY(4px);transition:.2s;pointer-events:none;z-index:3}
+.bubble::after{content:"";position:absolute;right:-6px;top:12px;border:6px solid transparent;border-left-color:var(--paper);border-right:0}
+.bubble.on{opacity:1;transform:none}
+
+/* ステージ1：ショーケース */
+.case{flex:1;min-height:0;background:var(--case);border-radius:10px;border:5px solid #C9D4DC;box-shadow:inset 0 10px 18px rgba(255,255,255,.7),0 10px 30px rgba(0,0,0,.4);
+  padding:10px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr));gap:8px;position:relative}
+.case::before{content:"";position:absolute;left:8px;right:8px;top:50%;height:2px;background:var(--case-line)}
+.slot,.item{position:relative;border:0;border-radius:8px;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:space-between;
+  cursor:pointer;min-width:0;min-height:0;font:inherit;color:var(--ink);transition:transform .12s}
+.slot{padding:4px 4px 0;box-shadow:0 2px 0 var(--case-line)}
+.slot:active{transform:scale(.95)}
+.slot:focus-visible,.item:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.slot svg,.item svg{width:100%;flex:1;min-height:0}
+.tag{width:100%;display:flex;flex-direction:column;align-items:center;gap:1px;font-weight:900;line-height:1.35;
+  border-top:1.5px dashed var(--case-line);padding:2px 2px 4px;white-space:nowrap}
+.tag .nm{font-size:clamp(11px,3.4vw,14px)}
+.tag .pr{font-size:clamp(9px,2.6vw,11px);font-weight:700;opacity:.65;font-variant-numeric:tabular-nums}
+.s .tag .nm{background:var(--salmon);color:#fff;border-radius:3px;padding:0 4px;transform:rotate(-3deg);display:inline-block}
+.pon{animation:pon .32s ease-out}
+.back{animation:back .4s ease-out}
+@keyframes pon{0%{transform:scale(.8)}60%{transform:scale(1.12)}100%{transform:scale(1)}}
+@keyframes back{0%{transform:rotate(0)}25%{transform:rotate(-6deg)}50%{transform:rotate(5deg)}75%{transform:rotate(-3deg)}100%{transform:rotate(0)}}
+.spark{position:absolute;inset:0;pointer-events:none}
+.spark i{position:absolute;left:50%;top:45%;width:7px;height:7px;border-radius:50%;background:var(--salmon);animation:fly .45s ease-out forwards}
+@keyframes fly{to{transform:translate(var(--dx),var(--dy)) scale(.2);opacity:0}}
+
+/* ステージ2：商店街 */
+.arch{margin-top:12px;background:linear-gradient(180deg,#D44A35,var(--red));border-radius:40px 40px 6px 6px;text-align:center;padding:8px 10px 10px;
+  box-shadow:0 5px 0 #8A2A1C;display:flex;flex-direction:column;align-items:center;gap:4px}
+.arch small{font-weight:900;font-size:11px;letter-spacing:.2em;color:var(--gold);white-space:nowrap;line-height:1}
+.arch b{font-family:var(--f-disp);font-weight:400;font-size:30px;letter-spacing:.1em;color:var(--paper);line-height:1;white-space:nowrap}
+.street{flex:1;min-height:0;position:relative;overflow:hidden;border-radius:10px;
+  background:linear-gradient(180deg,#1A2740 0%,#24344F 100%);box-shadow:inset 0 0 0 2px rgba(255,248,236,.08)}
+.lane{position:absolute;left:0;right:0}
+.track{position:absolute;inset:0;will-change:transform}
+.lane::after{content:"";position:absolute;left:0;right:0;bottom:-10px;height:10px;background:repeating-linear-gradient(90deg,#4A3B2C 0 30px,#3E3125 30px 32px)}
+.lane.far{top:5%;height:38%}
+.lane.near{top:52%;height:43%}
+.stall{position:absolute;left:0;top:0;bottom:0;display:flex;flex-direction:column;will-change:transform}
+.far .stall::after{content:"";position:absolute;inset:0;background:rgba(18,27,41,.14);border-radius:6px 6px 0 0;pointer-events:none}
+.item .pic{flex:1;min-height:0;width:100%;display:flex}
+.item .pic svg{width:100%;height:100%}
+.item .sa{display:none}
+.item.s .c{display:none}
+.item.s .sa{display:flex}
+.own{position:absolute;left:4px;top:2px;width:30px;height:30px;z-index:2;pointer-events:none}
+.far .own{width:24px;height:24px}
+.own svg{width:100%;height:100%;display:block}
+.sbub{position:absolute;left:50%;top:4px;transform:translateX(-50%);background:var(--paper);color:var(--ink);font-weight:900;font-size:12px;line-height:1.4;
+  padding:3px 8px;border-radius:8px;white-space:nowrap;opacity:0;transition:opacity .2s;pointer-events:none;z-index:3;box-shadow:0 2px 6px rgba(0,0,0,.3)}
+.sbub.on{opacity:1}
+.awn{height:16%;min-height:16px;border-radius:6px 6px 0 0;background:repeating-linear-gradient(90deg,var(--c) 0 16px,var(--paper) 16px 32px);
+  -webkit-mask:radial-gradient(circle at 8px 100%,transparent 6px,#000 6.5px) 0 0/16px 100%;mask:radial-gradient(circle at 8px 100%,transparent 6px,#000 6.5px) 0 0/16px 100%}
+.sb{margin:4px 12px 0;background:var(--ink);color:var(--paper);font-weight:900;font-size:13px;text-align:center;line-height:1.6;border-radius:3px;white-space:nowrap}
+.far .sb{font-size:11px}
+.ctr{flex:1;min-height:0;display:flex;gap:6px;padding:6px;margin-top:4px;background:var(--wood);border-radius:4px;box-shadow:0 4px 0 var(--wood-2)}
+.item{flex:1;padding:2px 2px 0}
+.item .tag{padding:1px 1px 3px}
+.item .tag .nm{font-size:11px}
+.far .item .tag .nm{font-size:10px}
+.item.deco{cursor:default;background:#F6F1E8}
+
+/* ステージ3：コンビニ */
+.csign{flex:1;min-width:0;height:76px;position:relative;overflow:hidden;border-radius:6px;background:#FBF8F1;border:3px solid #2C2A28;box-shadow:0 5px 0 #2C2A28;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding-top:6px}
+.csign::before{content:"";position:absolute;left:0;right:0;top:0;height:8px;background:var(--gold)}
+.csign small{font-weight:900;font-size:11px;letter-spacing:.12em;color:#5E564A;white-space:nowrap;line-height:1}
+.csign b{font-family:var(--f-disp);font-weight:400;font-size:26px;letter-spacing:.06em;color:var(--ink);white-space:nowrap;line-height:1}
+.clerk .chip{position:absolute;left:50%;bottom:-8px;transform:translateX(-50%);white-space:nowrap;font-weight:900;font-size:11px;line-height:1.6;
+  padding:0 8px;border-radius:999px;background:var(--green);color:var(--paper);transition:background .15s}
+.clerk.turn .chip{background:var(--gold);color:var(--ink)}
+.clerk.watch .chip{background:var(--red)}
+.hot{flex:1;min-height:0;position:relative;border-radius:16px 16px 8px 8px;border:5px solid #A7B0B9;background:linear-gradient(180deg,#FFE9C2,#FFCE85);
+  box-shadow:inset 0 0 30px rgba(255,170,60,.55),0 10px 30px rgba(0,0,0,.4);padding:14px 10px 10px;
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr));gap:8px;transition:box-shadow .2s}
+.hot::before{content:"";position:absolute;left:14px;right:14px;top:4px;height:4px;border-radius:2px;background:#FFF6D8;box-shadow:0 0 12px 4px rgba(255,220,140,.9)}
+.hot.watch{box-shadow:inset 0 0 30px rgba(255,170,60,.55),0 0 0 4px var(--red),0 10px 30px rgba(0,0,0,.4)}
+.hot .slot{background:#FFFDF7;box-shadow:0 2px 0 #E9C98F}
+
+/* ステージ4：フライドチキン屋（予約の受け取り） */
+.fsign{flex:1;min-width:0;height:76px;position:relative;overflow:hidden;border-radius:6px;background:#F3E6CF;border:3px solid #4A3220;box-shadow:0 5px 0 #4A3220;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding-top:6px}
+.fsign::before{content:"";position:absolute;left:0;right:0;top:0;height:8px;background:var(--green)}
+.fsign small{font-weight:900;font-size:11px;letter-spacing:.12em;color:#6B4A2F;white-space:nowrap;line-height:1}
+.fsign b{font-family:var(--f-disp);font-weight:400;font-size:21px;letter-spacing:.04em;color:var(--ink);white-space:nowrap;line-height:1}
+.counter4{flex:1;min-height:0;display:flex;gap:8px;padding:12px 8px 8px;border-radius:10px;
+  background:linear-gradient(180deg,var(--night-2) 0 92px,#6B4A2F 92px 98px,#3E2B1C 98px)}
+.col{flex:0 0 calc((100% - 16px) / 3);width:calc((100% - 16px) / 3);min-width:0;display:flex;flex-direction:column;gap:8px;position:relative}
+.col.gone{pointer-events:none}
+.cust{height:74px;flex:none;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end}
+.cust svg{width:50px;height:50px;display:block}
+.tk{font-size:11px;font-weight:900;background:var(--paper);color:var(--ink);border-radius:4px;padding:0 6px;line-height:1.5;margin-top:-6px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.cbub{position:absolute;left:0;top:-6px;background:var(--paper);color:var(--ink);font-weight:900;font-size:12px;line-height:1.4;padding:3px 8px;border-radius:8px;
+  white-space:nowrap;opacity:0;transition:opacity .2s;pointer-events:none;z-index:4;box-shadow:0 2px 6px rgba(0,0,0,.35)}
+.cbub.on{opacity:1}
+.bucket{flex:1;min-height:0;position:relative;display:flex;flex-direction:column;overflow:hidden;
+  background:linear-gradient(180deg,#D8B482,#B88D58);border-radius:4px 4px 16px 16px;border:3px solid #4A3220;transition:border-color .2s}
+.col.lead .bucket{border-color:var(--gold)}
+.band{background:var(--green);color:var(--paper);font-weight:900;font-size:11px;line-height:1.3;padding:4px 6px 5px;display:flex;flex-direction:column;gap:3px;white-space:nowrap}
+.due{display:block;height:5px;border-radius:3px;background:rgba(255,248,236,.25);overflow:hidden;visibility:hidden}
+.col.lead .due{visibility:visible}
+.due b{display:block;height:100%;background:var(--gold);transform-origin:left center}
+.pcs{flex:1;min-height:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr));gap:4px;padding:5px}
+.pc{border:0;border-radius:8px;background:rgba(255,248,236,.55);padding:1px;display:flex;cursor:pointer;min-width:0;min-height:0;font:inherit}
+.pc:focus-visible{outline:3px solid var(--red);outline-offset:1px}
+.pc .pic{flex:1;min-height:0;min-width:0;display:flex}
+.pc .pic svg{width:100%;height:100%}
+.pc .sa{display:none}
+.pc.s .c{display:none}
+.pc.s .sa{display:flex}
+.lid{position:absolute;left:0;right:0;bottom:0;top:100%;display:grid;place-items:center;overflow:hidden;transition:top .3s ease-in;z-index:2;
+  background:repeating-linear-gradient(0deg,#B88D58 0 10px,#A97E4B 10px 12px);color:#3E2B1C;font-weight:900;font-size:13px;letter-spacing:.1em}
+.col.lidded .lid{top:0}
+
+/* ステージ5：スーパー（半額シールが貼られたら、手が伸びる前に） */
+.msign{flex:1;min-width:0;height:76px;position:relative;overflow:hidden;border-radius:6px;background:#FFFFFF;border:3px solid #2C2A28;box-shadow:0 5px 0 #2C2A28;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding-top:6px}
+.msign::before{content:"";position:absolute;left:0;right:0;top:0;height:8px;background:var(--red)}
+.msign small{font-weight:900;font-size:11px;letter-spacing:.12em;color:var(--red);white-space:nowrap;line-height:1}
+.msign b{font-family:var(--f-disp);font-weight:400;font-size:24px;letter-spacing:.04em;color:var(--ink);white-space:nowrap;line-height:1}
+.shelf{flex:1;min-height:0;border-radius:10px;border:5px solid #B8C4CE;background:linear-gradient(180deg,#EAF3F7,#D2E2EB);
+  box-shadow:inset 0 10px 18px rgba(255,255,255,.6),0 10px 30px rgba(0,0,0,.4);padding:10px;
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr));gap:8px}
+.mslot{position:relative;min-width:0;min-height:0;overflow:hidden;border-radius:8px;background:rgba(255,255,255,.4)}
+.pack{position:absolute;inset:0;border:0;border-radius:8px;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:space-between;
+  padding:4px 4px 0;cursor:pointer;font:inherit;color:var(--ink);box-shadow:0 2px 0 #B8C4CE}
+.pack svg{width:100%;flex:1;min-height:0}
+.pack:focus-visible{outline:3px solid var(--red);outline-offset:-3px}
+.stk{position:absolute;right:3px;top:3px;width:36px;height:36px;border-radius:50%;background:var(--red);color:#fff;font-weight:900;font-size:12px;line-height:1;
+  display:grid;place-items:center;transform:rotate(-12deg) scale(0);transition:transform .12s;box-shadow:0 2px 4px rgba(0,0,0,.3);pointer-events:none;border:2px solid #fff}
+.pack.stk-on .stk{transform:rotate(-12deg) scale(1)}
+.hand{position:absolute;left:28%;bottom:0;width:44%;height:72%;transform:translateY(105%);pointer-events:none;z-index:3}
+.hand svg{width:100%;height:100%;display:block}
+.sold{position:absolute;left:50%;top:38%;transform:translateX(-50%);font-weight:900;font-size:12px;line-height:1.6;white-space:nowrap;pointer-events:none;z-index:4;padding:0 8px;border-radius:999px;color:#fff}
+.sold.ok{background:var(--salmon)}
+.sold.ng{background:#5E564A}
+
+/* ステージ6：サンタのそり（落ちてくるチキンを、煙突に入る前に） */
+.ssign{margin-top:12px;height:66px;flex:none;border-radius:6px;background:linear-gradient(180deg,#1E2E52,#16223D);border:3px solid var(--gold);box-shadow:0 5px 0 #8A6A2A;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+.ssign small{font-weight:900;font-size:11px;letter-spacing:.16em;color:var(--gold);line-height:1;white-space:nowrap}
+.ssign b{font-family:var(--f-disp);font-weight:400;font-size:26px;letter-spacing:.08em;color:var(--paper);line-height:1;white-space:nowrap}
+.sky{flex:1;min-height:0;position:relative;overflow:hidden;border-radius:10px;background:linear-gradient(180deg,#0B1226 0%,#1A2848 72%,#24345A 100%)}
+.sky::before{content:"";position:absolute;inset:0;opacity:.5;pointer-events:none;
+  background-image:radial-gradient(#FFF8EC 1px,transparent 1.6px),radial-gradient(#FFF8EC .8px,transparent 1.4px);background-size:47px 53px,31px 37px;background-position:0 0,15px 20px}
+.moon{position:absolute;right:18px;top:16px;width:34px;height:34px;border-radius:50%;background:#FFF2C6;box-shadow:0 0 24px rgba(255,242,198,.6);pointer-events:none}
+.sleigh{position:absolute;left:0;top:12px;width:96px;height:44px;margin-left:-48px;z-index:2;will-change:transform;pointer-events:none}
+.sleigh svg{width:100%;height:100%;display:block}
+.town{position:absolute;left:0;right:0;bottom:0;height:110px;display:flex;align-items:flex-end;justify-content:space-around;z-index:1;pointer-events:none;
+  background:linear-gradient(180deg,transparent 80%,#E9EEF5 80%)}
+.house{position:relative;width:16%;background:#3E3346;border-radius:2px 2px 0 0;margin-bottom:22px}
+.house::before{content:"";position:absolute;left:-10%;right:-10%;top:-20px;height:22px;background:#6A3D3D;clip-path:polygon(50% 0,100% 100%,0 100%)}
+.chim{position:absolute;left:58%;top:-36px;width:16px;height:26px;background:#7A4A3A;border-top:5px solid #A86A4A;z-index:1}
+.win{position:absolute;left:28%;top:12px;width:44%;height:16px;border-radius:2px;background:#FFC97A;box-shadow:0 0 10px rgba(255,201,122,.6);transition:background .2s}
+.win.salmon{background:#FF9A73;box-shadow:0 0 16px rgba(255,138,92,.9)}
+.drop{position:absolute;left:0;top:0;width:60px;height:52px;margin:-26px 0 0 -30px;border:0;background:transparent;padding:4px;cursor:pointer;z-index:3;will-change:transform;display:flex}
+.drop .in{flex:1;display:flex;min-width:0;min-height:0}
+.drop .pic{flex:1;display:flex;min-width:0;min-height:0}
+.drop .pic svg{width:100%;height:100%;filter:drop-shadow(0 0 6px rgba(255,248,236,.35))}
+.drop .sa{display:none}
+.drop.s .c{display:none}
+.drop.s .sa{display:flex}
+.drop:focus-visible{outline:3px solid var(--gold);outline-offset:-2px;border-radius:10px}
+.fx{position:absolute;transform:translate(-50%,-100%);font-weight:900;font-size:12px;line-height:1.6;white-space:nowrap;pointer-events:none;z-index:4;padding:0 8px;border-radius:999px;color:#fff}
+.fx.ok{background:var(--salmon)}
+.fx.ng{background:#5E564A}
+.kbanner{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%) rotate(-4deg);z-index:6;pointer-events:none;white-space:nowrap;
+  font-family:var(--f-disp);font-size:32px;color:var(--gold);text-shadow:0 3px 0 #8A2A1C,0 0 22px rgba(255,207,110,.7)}
+
+/* 結果の共有 */
+.share{display:flex;gap:10px;width:100%;max-width:340px}
+.btn.sm{flex:1;min-width:0;font-size:clamp(13px,4.1vw,15px);white-space:nowrap;padding:12px 6px;text-decoration:none;display:flex;align-items:center;justify-content:center}
+.allclear{margin:0;font-weight:900;font-size:clamp(13px,4vw,15px);line-height:1.7;color:var(--salmon);max-width:22em}
+#shareView{z-index:20;background:rgba(12,18,28,.97)}
+#shareView img{max-width:100%;max-height:58vh;border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.5);-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto}
+
+/* 下の帯 */
+.hud{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.hud .clock{font-family:var(--f-disp);font-size:28px;line-height:1;font-variant-numeric:tabular-nums}
+.hud .clock{transition:color .2s}
+.hud .clock.hit{color:var(--red)}
+.hud .clock small{font-family:var(--f-body);font-weight:700;font-size:12px;opacity:.7;margin-left:4px}
+.meter{flex:1;height:14px;border-radius:999px;background:var(--night-2);overflow:hidden;border:1.5px solid rgba(255,248,236,.2)}
+.meter i{display:block;height:100%;width:100%;transform:scaleX(0);transform-origin:left center;background:repeating-linear-gradient(110deg,var(--salmon) 0 10px,var(--fat) 10px 13px);transition:transform .2s}
+.hud .cnt{font-weight:900;font-size:15px;font-variant-numeric:tabular-nums;white-space:nowrap}
+
+/* 画面の重ね */
+.layer{position:absolute;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;
+  background:rgba(12,18,28,.9);padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px));padding-block:28px 24px;overflow-y:auto}
+#title,#select,#result,#howto{background:var(--night)}
+.btn.dark{background:var(--ink);color:var(--paper);box-shadow:0 5px 0 #000;outline:2px solid rgba(255,248,236,.3);outline-offset:-2px}
+.btn.dark:active{box-shadow:0 2px 0 #000}
+.eyebrow{font-weight:900;font-size:13px;letter-spacing:.2em;color:var(--gold)}
+h1{font-family:var(--f-disp);font-weight:400;font-size:clamp(34px,10vw,48px);line-height:1.2;margin:0;text-wrap:balance}
+h1 em{font-style:normal;color:var(--salmon)}
+h2{font-family:var(--f-disp);font-weight:400;font-size:26px;margin:0;line-height:1.3}
+.lede{margin:0;max-width:22em;line-height:1.8;font-size:15px;opacity:.9}
+.how{display:flex;align-items:center;gap:10px;font-weight:700;font-size:14px}
+.how svg{width:54px;height:auto}
+.how .arw{display:flex;flex-direction:column;align-items:center;line-height:1;font-size:30px;font-weight:900;color:var(--gold)}
+.btn{font:inherit;font-weight:900;font-size:18px;border:0;border-radius:10px;padding:14px 28px;min-width:220px;cursor:pointer;
+  background:var(--salmon);color:#fff;box-shadow:0 5px 0 #A9482A}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #A9482A}
+.btn:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.btn.sub{background:var(--paper);color:var(--ink);box-shadow:0 5px 0 #B9AE9C}
+.btn.text{background:transparent;color:var(--paper);box-shadow:none;font-size:15px;padding:8px 16px;text-decoration:underline;text-underline-offset:4px}
+.stages{display:flex;flex-direction:column;gap:10px;width:100%;max-width:360px}
+.stg{display:flex;align-items:center;gap:12px;background:var(--night-2);border:1.5px solid rgba(255,248,236,.15);border-radius:10px;padding:10px 12px;
+  color:var(--paper);font:inherit;text-align:left;cursor:pointer}
+.stg:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.stg .no{font-family:var(--f-disp);font-size:20px;width:36px;height:36px;display:grid;place-items:center;background:var(--salmon);border-radius:8px;flex:none}
+.stg .t{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.45}
+.stg .t b{font-weight:900;font-size:16px}
+.stg .t small{opacity:.75;font-size:12px}
+.stg .st{font-size:12px;font-weight:900;color:var(--gold);white-space:nowrap}
+.stg[disabled]{opacity:.45;cursor:default}
+.stg[disabled] .no{background:#4A5366}
+.voices{display:flex;flex-direction:column;gap:10px;width:100%;max-width:340px}
+.voice{background:var(--paper);color:var(--ink);font-weight:900;font-size:16px;border-radius:12px;padding:10px 14px;text-align:left;
+  opacity:0;transform:translateY(8px);animation:in .35s ease-out forwards}
+@keyframes in{to{opacity:1;transform:none}}
+.result .title{font-family:var(--f-disp);font-size:clamp(22px,7.4vw,36px);line-height:1.25;color:var(--gold);white-space:nowrap;max-width:100%}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:100%;max-width:340px}
+.stats div{background:var(--night-2);border-radius:12px;padding:10px 8px 12px;display:flex;flex-direction:column;gap:6px;border:2px solid transparent}
+.stats small{display:block;font-size:12px;font-weight:700;opacity:.75;line-height:1.3}
+.stats div{min-width:0}
+.stats b{font-family:var(--f-disp);font-weight:400;font-size:clamp(30px,9vw,38px);line-height:1.05;font-variant-numeric:tabular-nums;white-space:nowrap;display:flex;justify-content:center;align-items:baseline;gap:.12em;min-width:0}
+.stats b .u{font-size:.55em;opacity:.85}
+.stats div:first-child{border-color:rgba(238,127,85,.55)}
+.stats div:first-child b{color:var(--salmon)}
+.result .stats{margin-bottom:6px}
+#next{width:100%;max-width:340px;min-width:0}
+.hero{display:flex;align-items:center;gap:4px;margin-bottom:4px}
+.hero .dish{position:relative;width:clamp(112px,34vw,150px)}
+.hero .dish svg{position:relative;display:block;width:100%;height:auto;z-index:1}
+.hero .dish::after{content:"";position:absolute;left:4%;right:4%;bottom:2%;height:22%;border-radius:50%;background:var(--paper);opacity:.95;box-shadow:inset 0 -4px 0 rgba(0,0,0,.12),0 6px 14px rgba(0,0,0,.35)}
+.hero .dish.sal::after{background:#DCE7EF}
+.hero .arw{font-family:var(--f-disp);font-size:clamp(26px,8vw,34px);color:var(--gold);line-height:1}
+.row{display:flex;flex-direction:column;gap:12px;align-items:center}
+.note{font-size:12px;opacity:.6;margin:0}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+
+<div class="app" id="app">
+
+  <!-- ステージ1：精肉店 -->
+  <div class="stage" id="st1">
+    <div class="front">
+      <div class="sign" id="sign">
+        <div class="sign-in">
+          <div class="face"><small>創業三十年　鶏肉専門</small><b>精肉</b></div>
+          <div class="face back"><small>本日より　鮭専門</small><b>鮮魚</b></div>
+        </div>
+      </div>
+      <div class="boss">
+        <div class="bubble" id="bubble"></div>
+        <svg viewBox="0 0 84 84" aria-label="店主">
+          <rect x="14" y="58" width="56" height="30" rx="12" fill="#F4EEE3"/>
+          <rect x="30" y="58" width="24" height="30" fill="#C8402C"/>
+          <circle cx="42" cy="38" r="22" fill="#F1C9A5"/>
+          <path d="M20 30 Q42 14 64 30 L64 26 Q42 8 20 26Z" fill="#F4EEE3"/>
+          <path d="M20 28 Q42 16 64 28" stroke="#2F6B4F" stroke-width="4" fill="none"/>
+          <circle cx="34" cy="38" r="2.6" fill="#1E1B18"/><circle cx="50" cy="38" r="2.6" fill="#1E1B18"/>
+          <path d="M34 50 Q42 55 50 50" stroke="#1E1B18" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+          <ellipse cx="27" cy="45" rx="4" ry="2.4" fill="#E8977A" opacity=".6"/><ellipse cx="57" cy="45" rx="4" ry="2.4" fill="#E8977A" opacity=".6"/>
+        </svg>
+      </div>
+    </div>
+    <div class="case" id="case" role="group" aria-label="ショーケース"></div>
+  </div>
+
+  <!-- ステージ2：商店街 -->
+  <div class="stage" id="stMarket" hidden>
+    <div class="arch"><small>ほしぞら商店街</small><b>クリスマス市</b></div>
+    <div class="street" id="street" role="group" aria-label="商店街">
+      <div class="lane far" id="laneFar"></div>
+      <div class="lane near" id="laneNear"></div>
+    </div>
+  </div>
+
+  <!-- ステージ3：コンビニ -->
+  <div class="stage" id="stConv" hidden>
+    <div class="front">
+      <div class="csign"><small>24時間営業　ホットスナック</small><b>まちかどマート</b></div>
+      <div class="boss clerk away" id="clerk">
+        <div class="bubble" id="bubble3"></div>
+        <svg viewBox="0 0 84 84" id="clerkSvg" aria-label="店員"></svg>
+        <span class="chip" id="chip"></span>
+      </div>
+    </div>
+    <div class="hot" id="hot" role="group" aria-label="ホットスナックのケース"></div>
+  </div>
+
+  <!-- ステージ4：フライドチキン屋 -->
+  <div class="stage" id="stFried" hidden>
+    <div class="front">
+      <div class="fsign"><small>クリスマス予約　受け取り口</small><b>フライドチキン 星の鳥</b></div>
+      <div class="boss">
+        <div class="bubble" id="bubble4"></div>
+        <svg viewBox="0 0 84 84" aria-label="厨房の人">
+          <rect x="14" y="58" width="56" height="30" rx="12" fill="#F4EEE3"/><rect x="28" y="60" width="28" height="28" fill="#2F6B4F"/>
+          <circle cx="42" cy="40" r="20" fill="#F1C9A5"/>
+          <path d="M24 26 Q20 10 33 12 Q42 1 51 12 Q64 10 60 26Z" fill="#FFFFFF" stroke="#D9CFBF" stroke-width="1.5"/>
+          <rect x="24" y="22" width="36" height="7" fill="#FFFFFF" stroke="#D9CFBF" stroke-width="1.5"/>
+          <circle cx="35" cy="42" r="2.6" fill="#1E1B18"/><circle cx="49" cy="42" r="2.6" fill="#1E1B18"/>
+          <path d="M35 51 Q42 56 49 51" stroke="#1E1B18" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+        </svg>
+      </div>
+    </div>
+    <div class="counter4" id="counter4" role="group" aria-label="予約のバケツ"></div>
+  </div>
+
+  <!-- ステージ5：スーパー -->
+  <div class="stage" id="stSuper" hidden>
+    <div class="front">
+      <div class="msign"><small>20時から　タイムセール</small><b>スーパーほしぞら</b></div>
+      <div class="boss">
+        <div class="bubble" id="bubble5"></div>
+        <svg viewBox="0 0 84 84" aria-label="売り場の人">
+          <rect x="14" y="58" width="56" height="30" rx="12" fill="#F4EEE3"/><rect x="28" y="60" width="28" height="28" fill="#2F6B4F"/>
+          <circle cx="42" cy="38" r="21" fill="#F1C9A5"/>
+          <path d="M20 32 Q20 14 42 14 Q64 14 64 32Z" fill="#2F6B4F"/><rect x="18" y="28" width="48" height="6" rx="3" fill="#24553E"/>
+          <circle cx="35" cy="42" r="2.6" fill="#1E1B18"/><circle cx="49" cy="42" r="2.6" fill="#1E1B18"/>
+          <path d="M35 51 Q42 56 49 51" stroke="#1E1B18" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+          <rect x="62" y="56" width="18" height="11" rx="3" fill="#FFF8EC" stroke="#B9AE9C" stroke-width="1.5"/><circle cx="76" cy="61" r="3" fill="#C8402C"/>
+        </svg>
+      </div>
+    </div>
+    <div class="shelf" id="shelf" role="group" aria-label="お惣菜の棚"></div>
+  </div>
+
+  <!-- ステージ6：サンタのそり -->
+  <div class="stage" id="stSanta" hidden>
+    <div class="ssign"><small>12月24日　夜11時</small><b>サンタのそり</b></div>
+    <div class="sky" id="sky" role="group" aria-label="夜空と町">
+      <div class="moon"></div>
+      <div class="sleigh" id="sleigh">
+        <svg viewBox="0 0 96 44" aria-label="サンタのそり"><path d="M5 18 l4 -10 M9 12 l5 -4 M12 18 l3 -9 M14 12 l5 -3" stroke="#C9A472" stroke-width="2" stroke-linecap="round" fill="none"/>
+          <ellipse cx="17" cy="28" rx="11" ry="6" fill="#8A6440"/><circle cx="8" cy="22" r="5" fill="#8A6440"/><circle cx="4" cy="22" r="2" fill="#D8343A"/>
+          <path d="M11 33 v8 M23 33 v8" stroke="#8A6440" stroke-width="2.4" stroke-linecap="round"/><path d="M27 27 L45 30" stroke="#FFCF6E" stroke-width="1.6"/>
+          <path d="M44 22 h40 q8 0 8 10 q0 8 -8 8 h-38z" fill="#C8402C"/><path d="M42 43 h50" stroke="#FFCF6E" stroke-width="2.5" stroke-linecap="round"/>
+          <rect x="58" y="16" width="16" height="9" rx="3" fill="#C8402C"/><circle cx="66" cy="12" r="7" fill="#F1C9A5"/><path d="M59 11 q7 -14 14 0z" fill="#C8402C"/>
+          <circle cx="74" cy="5" r="2.5" fill="#FFF8EC"/><path d="M59 14 q7 11 14 0" fill="#FFF8EC"/><rect x="74" y="12" width="13" height="12" rx="3" fill="#7A4A2A"/></svg>
+      </div>
+      <div class="town" id="town"></div>
+    </div>
+  </div>
+
+  <div class="hud">
+    <div class="clock" id="clock"><span id="time">60</span><small>秒</small></div>
+    <div class="meter" aria-hidden="true"><i id="meter"></i></div>
+    <div class="cnt" id="cnt"></div>
+  </div>
+
+  <!-- タイトル -->
+  <div class="layer" id="title">
+    <div class="hero" id="hero" aria-hidden="true"></div>
+    <h1>チキンを<br><em>シャケ</em>に</h1>
+    <div class="row">
+      <button class="btn" id="start" type="button">はじめる</button>
+      <button class="btn sub" id="howBtn" type="button">遊び方</button>
+    </div>
+  </div>
+
+  <!-- 遊び方 -->
+  <div class="layer" id="howto" hidden>
+    <h2>遊び方</h2>
+    <p class="lede">鶏のあるところに、鮭を。肉屋も商店街も、町中のチキンを無理やりシャケに変えていきます。</p>
+    <div class="how" id="how"></div>
+    <button class="btn" id="howClose" type="button">閉じる</button>
+  </div>
+
+  <!-- ステージをえらぶ -->
+  <div class="layer" id="select" hidden>
+    <h2>ステージをえらぶ</h2>
+    <div class="stages" id="stageList"></div>
+    <button class="btn text" id="toTitle" type="button">タイトルへ</button>
+  </div>
+
+  <!-- お客様の声 -->
+  <div class="layer" id="talk" hidden>
+    <div class="eyebrow">お客様の声</div>
+    <div class="voices" id="voices"></div>
+  </div>
+
+  <!-- 結果 -->
+  <div class="layer result" id="result" hidden>
+    <div class="eyebrow" id="rStage"></div>
+    <div class="title" id="rTitle"></div>
+    <div class="stats">
+      <div><small id="rL1"></small><b id="r1"></b></div>
+      <div><small id="rL2"></small><b id="r2"></b></div>
+    </div>
+    <p class="allclear" id="allclear" hidden>全ステージクリア！<br>町中のクリスマスが、シャケになりました。</p>
+    <div class="share">
+      <button class="btn sub sm" id="shareImg" type="button">画像を共有</button>
+      <a class="btn sm dark" id="xpost" href="https://x.com/" target="_blank" rel="noopener">Xにポスト</a>
+    </div>
+    <div class="share">
+      <button class="btn sm" id="again" type="button">もう一度</button>
+      <button class="btn sm" id="toSelect" type="button">ステージをえらぶ</button>
+    </div>
+    <button class="btn" id="next" type="button">つぎのステージ</button>
+  </div>
+
+  <!-- 共有する画像 -->
+  <div class="layer" id="shareView" hidden>
+    <img id="shareImgEl" alt="結果の画像">
+    <p class="note">画像を長押し（パソコンは右クリック）で保存できます</p>
+    <button class="btn" id="shareClose" type="button">閉じる</button>
+  </div>
+</div>
+
+<script>
+(function(){
+  // ---- 品物：鶏の形のまま、鮭にする ----
+  const ITEMS=[
+    {k:'drum', c:'骨付きもも', s:'骨付き鮭', p:'1本 298円', v:'骨付き…？ 骨、どこから来たの'},
+    {k:'kara', c:'若鶏からあげ', s:'鮭からあげ', p:'100g 198円', v:'からあげは、からあげだね'},
+    {k:'roast',c:'丸鶏ロースト', s:'鮭まるごと', p:'1羽 1,980円', v:'丸鶏の棚に、鮭が一尾…'},
+    {k:'kushi',c:'ねぎま串', s:'鮭ねぎま', p:'1本 120円', v:'鮭のねぎま、ありかも'},
+    {k:'mune', c:'鶏むね肉', s:'鮭むね肉', p:'100g 88円', v:'鮭に、むね肉ってあった？'},
+    {k:'teba', c:'手羽先', s:'手羽鮭', p:'100g 128円', v:'手羽鮭って、なに…？'}
+  ];
+  const ITEM=Object.fromEntries(ITEMS.map(i=>[i.k,i]));
+  const SALMON='#EE7F55', FAT='#FFE6D6', CHI='#C98A3E', CHI2='#A86D2A', BONE='#F3E9D6';
+  function stripes(x,y,w,n){let s='';for(let i=0;i<n;i++){const xx=x+(i+1)*w/(n+1);s+=`<path d="M${xx-5} ${y} q6 10 0 20" stroke="${FAT}" stroke-width="2.6" fill="none" stroke-linecap="round"/>`}return s}
+  function art(k,sal){
+    const m=sal?SALMON:CHI, d=sal?'#D9663E':CHI2;
+    switch(k){
+      case 'drum': return `<rect x="58" y="35" width="26" height="9" rx="4" fill="${BONE}"/><circle cx="85" cy="34" r="5" fill="${BONE}"/><circle cx="85" cy="45" r="5" fill="${BONE}"/>
+        <ellipse cx="38" cy="40" rx="26" ry="20" fill="${m}"/><ellipse cx="30" cy="33" rx="9" ry="5" fill="#fff" opacity=".25"/>${sal?stripes(16,30,44,3):`<circle cx="44" cy="46" r="2" fill="${d}"/><circle cx="28" cy="48" r="2" fill="${d}"/>`}`;
+      case 'kara': return [[30,46],[52,38],[70,50],[46,56]].map(([x,y])=>`<path d="M${x-13} ${y} q2 -13 13 -13 q12 -1 13 12 q1 12 -13 13 q-14 0 -13 -12z" fill="${m}" stroke="${d}" stroke-width="2"/>${sal?`<path d="M${x-6} ${y-4} q5 6 0 12" stroke="${FAT}" stroke-width="2.4" fill="none"/>`:`<circle cx="${x+3}" cy="${y-3}" r="1.8" fill="${d}"/>`}`).join('');
+      case 'roast': return sal
+        ? `<path d="M10 42 Q40 20 74 38 L92 26 L88 42 L92 58 L74 46 Q40 64 10 42Z" fill="#9AA7B4"/><path d="M14 44 Q40 58 72 44" stroke="${SALMON}" stroke-width="7" fill="none" stroke-linecap="round"/><circle cx="22" cy="38" r="2.4" fill="#1E1B18"/><path d="M30 34 q4 8 0 14" stroke="#6E7A86" stroke-width="2" fill="none"/>`
+        : `<rect x="24" y="16" width="7" height="16" rx="3" fill="${BONE}" transform="rotate(-20 27 24)"/><rect x="64" y="16" width="7" height="16" rx="3" fill="${BONE}" transform="rotate(20 67 24)"/>
+           <ellipse cx="48" cy="46" rx="34" ry="22" fill="${m}"/><ellipse cx="22" cy="34" rx="10" ry="9" fill="${m}"/><ellipse cx="74" cy="34" rx="10" ry="9" fill="${m}"/><ellipse cx="40" cy="38" rx="12" ry="6" fill="#fff" opacity=".22"/>`;
+      case 'kushi': return `<rect x="6" y="39" width="88" height="3" rx="1.5" fill="#D8B88A"/>`+[22,44,66].map((x,i)=>i===1
+        ?`<rect x="${x-8}" y="30" width="16" height="21" rx="4" fill="#4E8A4A"/><rect x="${x-8}" y="30" width="16" height="7" rx="3" fill="#E9F2D8"/>`
+        :`<rect x="${x-10}" y="28" width="20" height="25" rx="6" fill="${m}"/>${sal?`<path d="M${x-3} 30 q5 10 0 21" stroke="${FAT}" stroke-width="2.4" fill="none"/>`:`<path d="M${x-7} 36 h14 M${x-7} 44 h14" stroke="${d}" stroke-width="2"/>`}`).join('');
+      case 'mune': return `<rect x="8" y="22" width="84" height="44" rx="6" fill="#EDEFF2" stroke="#C9CED6" stroke-width="2"/>`+(sal
+        ? `<path d="M20 58 Q16 34 40 30 L82 28 Q86 46 72 58Z" fill="${SALMON}"/><path d="M20 58 L72 58" stroke="#5C6670" stroke-width="5" stroke-linecap="round"/>${stripes(26,32,52,4)}`
+        : `<path d="M18 52 Q20 30 46 30 Q78 28 82 46 Q70 60 46 60 Q24 60 18 52Z" fill="#F2B4A3"/><ellipse cx="44" cy="40" rx="14" ry="5" fill="#fff" opacity=".3"/>`);
+      case 'teba': return `<path d="M14 54 L44 30 L52 38 L28 62Z" fill="${m}" stroke="${d}" stroke-width="2" stroke-linejoin="round"/><path d="M48 32 L86 26 L84 40 L52 42Z" fill="${m}" stroke="${d}" stroke-width="2" stroke-linejoin="round"/>`
+        +(sal?`<path d="M30 40 q6 8 2 16 M62 30 q4 6 2 12 M74 28 q4 6 2 12" stroke="${FAT}" stroke-width="2.4" fill="none"/>`:`<circle cx="34" cy="48" r="1.8" fill="${d}"/><circle cx="68" cy="34" r="1.8" fill="${d}"/>`);
+      case 'stick': {const ball=(x,y)=>`<path d="M${x-11} ${y} q2 -11 11 -11 q10 -1 11 10 q1 10 -11 11 q-12 0 -11 -10z" fill="${m}" stroke="${d}" stroke-width="2"/>`+(sal?`<path d="M${x-4} ${y-7} q5 6 0 13" stroke="${FAT}" stroke-width="2.4" fill="none"/>`:`<circle cx="${x+3}" cy="${y-3}" r="1.8" fill="${d}"/>`);
+        return `<rect x="49" y="4" width="3" height="46" rx="1.5" fill="#D8B88A"/>${ball(50,17)}${ball(50,32)}${ball(50,46)}
+          <path d="M30 50 L70 50 L64 77 L36 77Z" fill="#FFFDF7" stroke="#D9CFBF" stroke-width="2"/><path d="M32 60 L68 60 L67 66 L33 66Z" fill="#C8402C"/>`;}
+      case 'fry': return `<rect x="62" y="45" width="24" height="9" rx="4" fill="${BONE}"/><circle cx="87" cy="45" r="5" fill="${BONE}"/><circle cx="87" cy="54" r="5" fill="${BONE}"/>
+        <path d="M16 46 q-4 -16 12 -22 q6 -10 18 -4 q14 -4 18 10 q10 8 2 20 q-2 12 -18 12 q-8 6 -18 0 q-16 0 -14 -16z" fill="${m}" stroke="${d}" stroke-width="2"/>`
+        +(sal?stripes(16,32,44,3):[[26,40],[38,30],[50,46],[36,56],[56,34]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="2" fill="${d}"/>`).join(''));
+      case 'nugget': return `<path d="M16 44 L26 24 L74 24 L84 44Z" fill="#F1E7D6" stroke="#D9CFBF" stroke-width="2"/>`
+        +[[30,42],[46,38],[62,42],[38,47],[56,47]].map(([x,y])=>`<ellipse cx="${x}" cy="${y}" rx="10" ry="7" fill="${m}" stroke="${d}" stroke-width="2"/>${sal?`<path d="M${x-4} ${y-4} q4 4 0 8" stroke="${FAT}" stroke-width="2" fill="none"/>`:''}`).join('')
+        +`<rect x="16" y="48" width="68" height="28" rx="4" fill="#FFFDF7" stroke="#D9CFBF" stroke-width="2"/><rect x="16" y="58" width="68" height="6" fill="#C8402C"/>`;
+      case 'katsu': {const half=(x,r)=>`<g transform="rotate(${r} ${x+17} 46)"><rect x="${x}" y="32" width="34" height="28" rx="7" fill="#D9A24E" stroke="#B07A2E" stroke-width="2"/>
+          <rect x="${x+4}" y="36" width="26" height="20" rx="4" fill="${sal?SALMON:'#F7EBDD'}"/>${sal?`<path d="M${x+10} 37 q5 9 0 18 M${x+20} 37 q5 9 0 18" stroke="${FAT}" stroke-width="2.2" fill="none"/>`:''}</g>`;
+        return half(12,-6)+half(52,6)+[[20,30],[34,28],[62,29],[78,31]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="1.6" fill="#B07A2E"/>`).join('');}
+      case 'cake': return `<rect x="22" y="36" width="56" height="30" rx="5" fill="#FFF3E8" stroke="#E7D3C2" stroke-width="2"/><rect x="22" y="47" width="56" height="5" fill="#F2A7B8"/>
+        <circle cx="36" cy="33" r="5" fill="#D8343A"/><circle cx="50" cy="32" r="5" fill="#D8343A"/><circle cx="64" cy="33" r="5" fill="#D8343A"/>
+        <rect x="48" y="14" width="4" height="14" rx="1" fill="#9BC6E8"/><path d="M50 6 q4 5 0 8 q-4 -3 0 -8z" fill="#FFCF6E"/>`;
+      case 'flower': {let p='';for(let i=0;i<6;i++){p+=`<ellipse cx="50" cy="22" rx="7" ry="13" fill="#D8343A" transform="rotate(${i*60} 50 34)"/>`}
+        return `<path d="M36 56 h28 l-4 18 h-20z" fill="#B5652E"/><ellipse cx="34" cy="50" rx="10" ry="5" fill="#2F6B4F"/><ellipse cx="66" cy="50" rx="10" ry="5" fill="#2F6B4F"/>${p}<circle cx="50" cy="34" r="4" fill="#FFCF6E"/>`;}
+    }
+  }
+  const svg=(k,s)=>`<svg viewBox="0 0 100 80" aria-hidden="true">${art(k,s)}</svg>`;
+  const pick=a=>a[Math.floor(Math.random()*a.length)];
+  const shuffle=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
+
+  // ---- 共通 ----
+  const $=id=>document.getElementById(id);
+  const LIMIT=60;
+  $('hero').innerHTML=`<div class="dish">${svg('roast',false)}</div><span class="arw">→</span><div class="dish sal">${svg('roast',true)}</div>`;
+  $('how').innerHTML=svg('drum',false)+'<span class="arw">→</span>'+svg('drum',true);
+  function setHud(txt,ratio){$('cnt').textContent=txt;$('meter').style.transform=`scaleX(${Math.max(0,Math.min(1,ratio)).toFixed(3)})`}
+  // 日本語の書体は文字ごとに分けて読み込まれるので、遊ぶ前に使う文字をまとめて読んでおく（タップした瞬間の読み込みをなくす）
+  try{
+    const src=(document.currentScript&&document.currentScript.textContent||'')+document.body.innerText;
+    const chars=[...new Set(src.replace(/[\x00-\x7f]/g,''))].join('')+'0123456789%・';
+    if(document.fonts&&document.fonts.load){['500','700','900'].forEach(w=>document.fonts.load(`${w} 16px "Zen Kaku Gothic New"`,chars).catch(()=>{}));document.fonts.load('16px "Dela Gothic One"',chars).catch(()=>{})}
+  }catch(e){}
+  // アニメーションは Web Animations で（クラスの付け直しで画面全体を測り直さない）
+  const KF={pon:[{transform:'scale(.8)'},{transform:'scale(1.12)',offset:.6},{transform:'scale(1)'}],
+    back:[{transform:'rotate(0)'},{transform:'rotate(-6deg)'},{transform:'rotate(5deg)'},{transform:'rotate(-3deg)'},{transform:'rotate(0)'}]};
+  function bounce(el,cls){try{el.animate(KF[cls],{duration:cls==='pon'?320:400,easing:'ease-out'})}catch(e){}}
+  function sparks(el){
+    const sp=document.createElement('div');sp.className='spark';
+    for(let i=0;i<6;i++){const a=i/6*Math.PI*2,r=26+Math.random()*10;sp.innerHTML+=`<i style="--dx:${Math.cos(a)*r}px;--dy:${Math.sin(a)*r}px"></i>`}
+    el.appendChild(sp);setTimeout(()=>sp.remove(),500);
+  }
+  function bindTap(el,fn){
+    el.addEventListener('pointerdown',e=>{e.preventDefault();fn()});
+    el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();fn()}});
+  }
+  const COMMON=['まあ、赤と白だし','今年は、鮭か','クリスマスっぽい色ではある'];
+
+  // ---- ステージ1：精肉店 ----
+  const caseEl=$('case'), bubble=$('bubble'), sign=$('sign');
+  let bubbleTimer=0;
+  function say(txt,ms){bubble.textContent=txt;bubble.classList.add('on');clearTimeout(bubbleTimer);bubbleTimer=setTimeout(()=>bubble.classList.remove('on'),ms||1200)}
+  const BOSS=['あれ？ 鶏だよね、これ','うちは肉屋なんだけどなあ','戻しとこ','鮭…？ 仕入れてないぞ','もも肉、もも肉…'];
+  const S1={
+    id:1, name:'精肉店', view:'st1', slots:[], converted:0, next:0,
+    setup(){
+      caseEl.innerHTML='';
+      this.slots=shuffle([...ITEMS,...ITEMS]).map((it,i)=>{
+        const b=document.createElement('button');b.type='button';b.className='slot';b.id='slot'+i;caseEl.appendChild(b);
+        const o={it,el:b,s:false};bindTap(b,()=>this.tap(o));this.draw(o);return o;
+      });
+      this.converted=0; sign.classList.remove('flip');
+      this.next=performance.now()+1800;
+      say('いらっしゃい！ 今夜はチキンだよ',1400); this.hud();
+    },
+    draw(o){
+      o.el.classList.toggle('s',o.s);
+      o.el.setAttribute('aria-label',(o.s?o.it.s:o.it.c)+(o.s?'（鮭）':'（鶏）'));
+      o.el.innerHTML=svg(o.it.k,o.s)+`<div class="tag"><span class="nm">${o.s?o.it.s:o.it.c}</span><span class="pr">${o.it.p}</span></div>`;
+    },
+    count(){return this.slots.filter(o=>o.s).length},
+    hud(){const c=this.count();setHud(`${c} / 12 鮭`,c/12)},
+    tap(o){
+      if(!running||cur!==this||o.s) return;
+      o.s=true;this.converted++;this.draw(o);bounce(o.el,'pon');sparks(o.el);this.hud();
+      if(this.count()===this.slots.length) finish(true);
+    },
+    tick(dt,el,now){
+      if(now>=this.next){
+        if(el>1.5){
+          const sal=this.slots.filter(o=>o.s);
+          if(sal.length){const o=pick(sal);o.s=false;this.draw(o);bounce(o.el,'back');say(pick(BOSS));this.hud()}
+        }
+        this.next=now+Math.max(650,1900-el*22)+Math.random()*400; // だんだん早く戻してくる
+      }
+    },
+    timeoutOk(){return false},
+    onEnd(ok){
+      if(ok){sign.classList.add('flip');say('……鮮魚店になってる',1600);return 1500}
+      say('ふう、肉屋は守った',1600);return 1200;
+    },
+    result(ok,used){
+      const c=this.count();let lines,title;
+      if(ok){lines=[...shuffle([...new Set(this.slots.map(o=>o.it))]).slice(0,2).map(it=>it.v),pick(COMMON)];
+        title=used<15?'電光石火の鮭職人':used<35?'立派な鮮魚店':'ぎりぎり鮮魚店';}
+      else if(c>=6){lines=['鶏と鮭が、半々…','手羽先の横に、手羽鮭','今年はどっちつかずだね'];title=c>=9?'ほぼ鮮魚店':'鶏と鮭の店'}
+      else{lines=['いつもの肉屋さんだね','あれ、1つだけ鮭がある','チキン、予約しといてよかった'];title=c>=5?'鶏と鮭の店':'まだ精肉店'}
+      return {ok,title,lines,stats:[[ok?'かかった時間':'最後の棚',ok?used.toFixed(1)+'秒':c+' / 12'],['鮭にした数',this.converted+'回']]};
+    }
+  };
+
+  // ---- ステージ2：商店街（屋台が右から左へ流れていく） ----
+  const KINDS=[
+    {name:'やきとり', c:'#C8402C', items:['kushi','kushi']},
+    {name:'からあげ', c:'#E0A030', items:['kara','teba']},
+    {name:'お惣菜', c:'#2F6B4F', items:['roast','drum']},
+    {name:'とり肉', c:'#7A4A8A', items:['mune','drum']},
+    {name:'ケーキ', c:'#E58FA5', deco:'cake', label:'ケーキ'},
+    {name:'お花', c:'#3D7A5A', deco:'flower', label:'ポインセチア'}
+  ];
+  const lanes={far:{el:$('laneFar'),w:150,sp:.7,last:null},near:{el:$('laneNear'),w:184,sp:1,last:null}};
+  const GAP=14, V0=55, DIST=20000;
+  const FACE=`<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="22" r="15" fill="#F1C9A5" stroke="#1E1B18" stroke-width="1.5"/><path d="M5 18 Q20 6 35 18" stroke="#F4EEE3" stroke-width="5" fill="none"/><circle cx="15" cy="23" r="1.8" fill="#1E1B18"/><circle cx="25" cy="23" r="1.8" fill="#1E1B18"/><path d="M15 29 Q20 32 25 29" stroke="#1E1B18" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>`;
+  const S2={
+    id:3, name:'商店街', view:'stMarket', stalls:[], c:0, m:0,
+    // 屋台は列ごとの「帯」に並べ、帯そのものを Web Animations で流す。
+    // 画面の合成だけで動くので、タップの処理で少し待たされても流れは止まらない
+    setup(){
+      this.stalls=[];this.c=0;this.m=0;this.rev=0;this.nextRev=performance.now()+3000;this.rate=1;this._t='';this._r=-1;this._h=0;this.T=0;
+      Object.values(lanes).forEach(L=>{
+        if(L.anim){try{L.anim.cancel()}catch(e){}}
+        L.el.innerHTML='';L.last=null;
+        L.track=document.createElement('div');L.track.className='track';L.el.appendChild(L.track);
+        L.W=L.el.clientWidth;L.v0=V0*L.sp;
+        // 60秒で画面に入ってくる屋台を、最初に全部決めておく。その鶏の数が「全体」
+        const D=L.sp*(V0*LIMIT+0.55*LIMIT*LIMIT);
+        L.plan=[];L.pi=0;let prev=null;
+        for(let i=0;;i++){
+          const x=10+i*(L.w+GAP);if(x+L.w>L.W+D-20)break;
+          let k;do{k=Math.random()<.28?pick(KINDS.slice(4)):pick(KINDS.slice(0,4))}while(k===prev);
+          prev=k;L.plan.push(k);if(!k.deco)this.T+=k.items.length;
+        }
+        let x=10;while(x<L.W+40){x=this.spawn(L,x)+GAP}
+        L.anim=L.track.animate([{transform:'translate3d(0,0,0)'},{transform:`translate3d(${-DIST}px,0,0)`}],{duration:DIST/L.v0*1000,easing:'linear',fill:'forwards'});
+      });
+      this.hud();
+    },
+    off(L){return L.anim?((L.anim.currentTime||0)/1000)*L.v0:0},
+    spawn(L,x){
+      // 同じ屋台が続かないように。お菓子と花はたまに
+      let k=L.pi<L.plan.length?L.plan[L.pi++]:null;
+      if(!k){do{k=Math.random()<.28?pick(KINDS.slice(4)):pick(KINDS.slice(0,4))}while(k===L.last)}
+      L.last=k;
+      const el=document.createElement('div');el.className='stall';el.style.width=L.w+'px';
+      el.innerHTML=`<div class="awn" style="--c:${k.c}"></div><div class="sb">${k.name}</div><div class="ctr"></div>`;
+      const ctr=el.querySelector('.ctr');const st={el,x,w:L.w,L,items:[]};
+      if(k.deco){
+        for(let i=0;i<2;i++){const b=document.createElement('div');b.className='item deco';b.innerHTML=svg(k.deco,false)+`<div class="tag"><span class="nm">${k.label}</span></div>`;
+          b.addEventListener('pointerdown',e=>{e.preventDefault();bounce(b,'back')});ctr.appendChild(b)}
+      }else{
+        k.items.forEach(code=>{
+          const b=document.createElement('button');b.type='button';b.className='item';ctr.appendChild(b);
+          const it=ITEM[code];
+          b.innerHTML=`<span class="pic c">${svg(code,false)}</span><span class="pic sa">${svg(code,true)}</span><div class="tag"><span class="nm">${it.c}</span></div>`;
+          b.setAttribute('aria-label',it.c+'（鶏）');
+          const o={it,el:b,nm:b.querySelector('.nm'),s:false};bindTap(b,()=>this.tap(o));st.items.push(o);
+        });
+        // 屋台の人：鮭にしたものを鶏に戻してくる
+        const own=document.createElement('div');own.className='own';own.innerHTML=FACE;el.appendChild(own);
+        const bub=document.createElement('div');bub.className='sbub';el.appendChild(bub);st.bub=bub;st.kind=k;
+      }
+      el.style.transform=`translate3d(${x}px,0,0)`;L.track.appendChild(el);this.stalls.push(st);
+      return x+L.w;
+    },
+    tap(o){
+      if(!running||cur!==this||o.s) return;
+      // 絵は両方先に入れてあるので、切り替えるだけ
+      o.s=true;this.c++;o.el.classList.add('s');o.nm.textContent=o.it.s;o.el.setAttribute('aria-label',o.it.s+'（鮭）');
+      bounce(o.el,'pon');sparks(o.el);this.hud();
+    },
+    revert(){
+      const cand=[];
+      const v=V0*this.rate;
+      this.stalls.forEach(s=>{
+        if(!s.bub) return;
+        const sx=s.x-this.off(s.L), n=s.items.length, vs=v*s.L.sp;
+        s.items.forEach((o,i)=>{
+          if(!o.s) return;
+          const l=sx+s.w*i/n, r=sx+s.w*(i+1)/n;
+          // 画面に全部見えていて、画面の外へ出ていくまで2秒以上あるものだけ戻す（もう一度タップできるように）
+          if(l>=8&&r<=s.L.W-8&&r/vs>=2) cand.push([s,o]);
+        });
+      });
+      if(!cand.length) return;
+      const [s,o]=pick(cand);
+      o.s=false;this.c--;this.rev++;
+      o.el.classList.remove('s');o.nm.textContent=o.it.c;o.el.setAttribute('aria-label',o.it.c+'（鶏）');bounce(o.el,'back');
+      s.bub.textContent=pick([`うちは${s.kind.name}だよ`,'あれ？ 鮭…？','戻しとこ','鶏、鶏…']);
+      s.bub.classList.add('on');clearTimeout(s.bt);s.bt=setTimeout(()=>s.bub.classList.remove('on'),1100);
+      this.hud();
+    },
+    // いま画面に出ている、まだ鶏のままの品の数
+    vis(){
+      let n=0;
+      this.stalls.forEach(s=>{const sx=s.x-this.off(s.L);if(sx<s.L.W&&sx+s.w>0)s.items.forEach(o=>{if(!o.s)n++})});
+      return n;
+    },
+    // シャケ化率＝鮭にした数÷全体（60秒で流れてくる鶏の数。最初から決まっている）。鮭にしたときだけ伸び、戻されたときだけ縮む
+    ratio(){return this.T?Math.min(1,this.c/this.T):0},
+    hud(){
+      const txt=`鮭 ${this.c}/${this.T} ・ 見逃し ${this.m}`, r=this.ratio();
+      if(txt!==this._t||Math.abs(r-this._r)>.004){this._t=txt;this._r=r;setHud(txt,r)}
+    },
+    tick(dt,el,now){
+      if(now>=this.nextRev){if(el>3)this.revert();this.nextRev=now+Math.max(900,2600-el*25)+Math.random()*500}
+      const rate=(V0+el*1.1)/V0; // だんだん速く流れる
+      if(Math.abs(rate-this.rate)>.03){this.rate=rate;Object.values(lanes).forEach(L=>{try{L.anim.updatePlaybackRate?L.anim.updatePlaybackRate(rate):(L.anim.playbackRate=rate)}catch(e){}})}
+      Object.values(lanes).forEach(L=>{L.o=this.off(L)});
+      let changed=false;
+      this.stalls=this.stalls.filter(s=>{
+        if(s.x+s.w<s.L.o-4){const miss=s.items.filter(o=>!o.s).length;if(miss){this.m+=miss;changed=true}s.el.remove();return false}
+        return true;
+      });
+      Object.values(lanes).forEach(L=>{
+        let right=-Infinity;
+        this.stalls.forEach(s=>{if(s.L===L)right=Math.max(right,s.x+s.w)});
+        if(right<L.o+L.W+20) this.spawn(L,Math.max(L.o+L.W,right)+GAP);
+      });
+      if(changed||now-this._h>200){this._h=now;this.hud()}
+    },
+    timeoutOk(){return this.ratio()>=.8},
+    onEnd(){Object.values(lanes).forEach(L=>{try{L.anim&&L.anim.pause()}catch(e){}});return 700},
+    result(ok){
+      const r=this.ratio();let lines,title;
+      if(r>=.8){lines=[...shuffle(['焼き鳥屋さんが、焼き鮭屋さんになってる','からあげ屋さんの鮭、けっこう並んでる','商店街ぜんぶ、鮭の匂いがする']).slice(0,2),pick(COMMON)];
+        title=r>=.95?'商店街の鮭奉行':'鮭通りの顔役';}
+      else if(r>=.4){lines=shuffle(['鶏と鮭が、交互に並んでる','あの屋台だけ、まだチキン','焼き鳥と焼き鮭、両方買っちゃった']);title='半分鮭の商店街'}
+      else{lines=shuffle(['いつもの商店街のクリスマスだね','どこかで、鮭が一本だけ売ってた','チキンの匂いしかしない']);title='いつものクリスマス市'}
+      if(this.rev>=4) lines[lines.length-1]='お店の人、何回も鶏に戻してた';
+      return {ok,title,lines,stats:[['シャケ化率',Math.round(r*100)+'%'],['鮭にした数',this.c+' / '+this.T]]};
+    }
+  };
+
+  // ---- ステージ3：コンビニ（店員がこっちを見ていないすきに） ----
+  const CITEMS={
+    stick:{k:'stick',c:'からあげ棒',s:'鮭からあげ棒',p:'1本 150円',v:'からあげ棒、鮭でもいける'},
+    fry:{k:'fry',c:'フライドチキン',s:'フライド鮭',p:'1本 220円',v:'フライド鮭って、なに…？'},
+    nugget:{k:'nugget',c:'チキンナゲット',s:'鮭ナゲット',p:'5個 230円',v:'ナゲットが、ちょっとピンク'},
+    katsu:{k:'katsu',c:'チキンカツ',s:'鮭カツ',p:'1枚 198円',v:'鮭カツ、温めますか？'}
+  };
+  const CLERK=(()=>{
+    const body='<rect x="14" y="58" width="56" height="30" rx="12" fill="#EDE6D8"/><rect x="25" y="60" width="34" height="28" rx="3" fill="#C6923A"/>';
+    return {
+      front:body+'<rect x="30" y="64" width="14" height="7" rx="1" fill="#FFF8EC"/><circle cx="42" cy="38" r="22" fill="#F1C9A5"/><path d="M20 34 Q20 14 42 14 Q64 14 64 34 Q56 24 42 24 Q28 24 20 34Z" fill="#3B2A20"/>'
+        +'<circle cx="34" cy="40" r="3" fill="#1E1B18"/><circle cx="50" cy="40" r="3" fill="#1E1B18"/><path d="M36 52 h12" stroke="#1E1B18" stroke-width="2.4" stroke-linecap="round"/>',
+      side:body+'<circle cx="42" cy="38" r="22" fill="#F1C9A5"/><path d="M24 30 Q30 14 46 14 Q64 16 64 38 Q64 50 58 56 Q60 40 52 30 Q40 24 24 30Z" fill="#3B2A20"/>'
+        +'<circle cx="29" cy="40" r="3" fill="#1E1B18"/><path d="M24 52 h7" stroke="#1E1B18" stroke-width="2.4" stroke-linecap="round"/>',
+      back:body+'<circle cx="42" cy="38" r="22" fill="#3B2A20"/><ellipse cx="20" cy="40" rx="3" ry="5" fill="#F1C9A5"/><ellipse cx="64" cy="40" rx="3" ry="5" fill="#F1C9A5"/><path d="M30 62 L36 88 M54 62 L48 88" stroke="#8E6526" stroke-width="3"/>'
+    };
+  })();
+  const clerkEl=$('clerk'), clerkSvg=$('clerkSvg'), chip=$('chip'), hot=$('hot'), bubble3=$('bubble3');
+  let b3Timer=0;
+  function say3(txt,ms){bubble3.textContent=txt;bubble3.classList.add('on');clearTimeout(b3Timer);b3Timer=setTimeout(()=>bubble3.classList.remove('on'),ms||1200)}
+  const AWAY=['品出し中','レジ点検中','揚げ物中','おでんを見てる','電話中'];
+  const S3={
+    id:2, name:'コンビニ', view:'stConv', slots:[], state:'away', until:0, caught:0, converted:0, out:false,
+    setup(){
+      hot.innerHTML='';
+      const list=['stick','stick','stick','fry','fry','fry','nugget','nugget','nugget','katsu','katsu','katsu'].map(k=>CITEMS[k]);
+      this.slots=shuffle(list).map((it,i)=>{
+        const b=document.createElement('button');b.type='button';b.className='slot';b.id='hot'+i;hot.appendChild(b);
+        const o={it,el:b,s:false};bindTap(b,()=>this.tap(o));S1.draw(o);return o;
+      });
+      this.caught=0;this.converted=0;this.out=false;this.grace=0;
+      // 始まりは、店員がこっちを見ているところから
+      this.setClerk('watch','見てる');this.until=performance.now()+1600;
+      say3('いらっしゃいませー',1400);this.hud();
+    },
+    setClerk(st,label){
+      this.state=st;clerkEl.className='boss clerk '+st;hot.classList.toggle('watch',st==='watch');
+      clerkSvg.innerHTML=CLERK[st==='away'?'back':st==='turn'?'side':'front'];chip.textContent=label;
+    },
+    count(){return this.slots.filter(o=>o.s).length},
+    hud(){const c=this.count();setHud(`鮭 ${c}/12 ・ 見つかった ${this.caught}/3`,c/12)},
+    tap(o){
+      if(!running||cur!==this||o.s) return;
+      if(this.state==='watch'){if(performance.now()<this.grace){bounce(o.el,'back');return}this.catch(o);return}
+      o.s=true;this.converted++;S1.draw(o);bounce(o.el,'pon');sparks(o.el);this.hud();
+      if(this.count()===this.slots.length) finish(true);
+    },
+    catch(o){
+      const now=performance.now();
+      this.caught++;bounce(o.el,'back');
+      // 見つかると：鮭にしたものを全部鶏に戻され、時間が5秒減り、しばらくじーっと見られる
+      this.slots.filter(x=>x.s).forEach(x=>{x.s=false;S1.draw(x);bounce(x.el,'back')});
+      t0-=5000;
+      const ck=$('clock');ck.classList.add('hit');setTimeout(()=>ck.classList.remove('hit'),700);
+      this.hud();
+      if(this.caught>=3){this.out=true;finish(false);return}
+      say3(pick(['お客さん、全部戻しますね','ちょっと！ 戻します','いま何かしました？','あの、ケースは…']),1600);
+      this.setClerk('watch','じーっ');this.until=now+2600;this.grace=now+800;
+    },
+    tick(dt,el,now){
+      if(now<this.until) return;
+      // 振り向きの合図も、よそ見の長さも、だんだん短くなる
+      if(this.state==='away'){this.setClerk('turn','…');this.until=now+Math.max(330,520-el*4)}
+      else if(this.state==='turn'){
+        // ときどき振り向くふりだけして、また戻る
+        if(Math.random()<.3){this.setClerk('away',pick(AWAY));this.until=now+500+Math.random()*700}
+        else{this.setClerk('watch','見てる');this.until=now+1300+Math.random()*1100}
+      }else{this.setClerk('away',pick(AWAY));this.until=now+Math.max(800,1400-el*10)+Math.random()*500}
+    },
+    timeoutOk(){return false},
+    onEnd(ok){
+      if(ok){this.setClerk('watch','見てる');say3('……全部、鮭？',1600);return 1500}
+      if(this.out){this.setClerk('watch','見てる');say3('店長、呼びますね',1600);return 1400}
+      say3('ありがとうございましたー',1400);return 1200;
+    },
+    result(ok,used){
+      const c=this.count();let lines,title;
+      if(ok){lines=[...shuffle([...new Set(this.slots.map(o=>o.it))]).slice(0,2).map(it=>it.v),pick(COMMON)];
+        title=this.caught===0?'気配を消した鮭職人':used<30?'早業のすり替え':'ホットスナック鮭化';}
+      else if(this.out){lines=['店員さん、ずっとこっち見てた','ケースの前で、何してたんだろう','からあげ棒、ひとつだけ鮭だった'];title='店長を呼ばれた人'}
+      else if(c>=6){lines=['チキンと鮭が、半々…','フライドチキンの横に、フライド鮭','今日のホットスナック、どっちつかずだね'];title='半分鮭のホットスナック'}
+      else{lines=['いつものホットスナックだね','からあげ棒、ください','チキン、まだ温かい'];title='いつものホットスナック'}
+      return {ok,title,lines,stats:[[ok?'かかった時間':'最後のケース',ok?used.toFixed(1)+'秒':c+' / 12'],['見つかった',this.caught+'回']]};
+    }
+  };
+
+  // ---- ステージ4：フライドチキン屋（予約のバケツを、渡す前に） ----
+  const counter4=$('counter4'), bubble4=$('bubble4');
+  let b4Timer=0;
+  function say4(txt,ms){bubble4.textContent=txt;bubble4.classList.add('on');clearTimeout(b4Timer);b4Timer=setTimeout(()=>bubble4.classList.remove('on'),ms||1200)}
+  const HAIR=['#3B2A20','#1E1B18','#7A4A2A','#C9C2B6'], COAT=['#3D5A8A','#8A3D4E','#4E7A5A','#7A6A9A','#B5652E'];
+  function custSvg(n){
+    const h=HAIR[n%HAIR.length], c=COAT[(n*3)%COAT.length];
+    return `<svg viewBox="0 0 60 60" aria-hidden="true"><rect x="12" y="40" width="36" height="24" rx="10" fill="${c}"/><circle cx="30" cy="26" r="15" fill="#F1C9A5"/>`
+      +`<path d="M15 24 Q16 9 30 9 Q44 9 45 24 Q38 16 30 16 Q22 16 15 24Z" fill="${h}"/><circle cx="25" cy="27" r="1.8" fill="#1E1B18"/><circle cx="35" cy="27" r="1.8" fill="#1E1B18"/>`
+      +`<path d="M26 33 Q30 36 34 33" stroke="#1E1B18" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>`;
+  }
+  const PIECES=['fry','fry','teba'], PER=8;
+  const S4={
+    id:4, name:'フライドチキン屋', view:'stFried', cols:[], gen:0,
+    setup(){
+      this.gen++;counter4.innerHTML='';this.cols=[];this.c=0;this.full=0;this.rev=0;this.no=11+Math.floor(Math.random()*20);
+      // 受け取りの時刻を最初に全部決める（間隔は5秒→2.8秒とだんだん短く）。全体＝バケツの数×8
+      this.sched=[];let t=6,k=0;while(t<=58.5){this.sched.push(t);t+=Math.max(2.8,5-k*.2);k++}
+      this.P=this.sched.length;this.T=this.P*PER;this.made=0;
+      for(let i=0;i<3&&this.made<this.P;i++) this.add(false);
+      this.nextRev=3.5;
+      say4('ご予約のお客さま、順番にどうぞー',1600);this.hud();
+    },
+    add(anim){
+      const due=this.sched[this.made++], no=this.no++;
+      const col=document.createElement('div');col.className='col';
+      col.innerHTML=`<div class="cust"><div class="cbub"></div>${custSvg(no)}<span class="tk">No.${no}</span></div>`
+        +`<div class="bucket"><div class="band"><span>予約 No.${no}</span><i class="due"><b></b></i></div><div class="pcs"></div><div class="lid">受け取り中</div></div>`;
+      const pcs=col.querySelector('.pcs');
+      const b={col,due,no,pcs:[],lid:false,bar:col.querySelector('.due b'),bub:col.querySelector('.cbub')};
+      for(let i=0;i<PER;i++){
+        const k=pick(PIECES), el=document.createElement('button');el.type='button';el.className='pc';
+        el.innerHTML=`<span class="pic c">${svg(k,false)}</span><span class="pic sa">${svg(k,true)}</span>`;el.setAttribute('aria-label','チキン');
+        const o={el,s:false,b};bindTap(el,()=>this.tap(o));pcs.appendChild(el);b.pcs.push(o);
+      }
+      counter4.appendChild(col);this.cols.push(b);
+      if(anim) col.animate([{opacity:0,transform:'translateX(40px)'},{opacity:1,transform:'none'}],{duration:320,easing:'ease-out'});
+    },
+    ratio(){return this.T?Math.min(1,this.c/this.T):0},
+    hud(){setHud(`鮭 ${this.c}/${this.T} ・ 鮭バケツ ${this.full}`,this.ratio())},
+    tap(o){
+      if(!running||cur!==this||o.s||o.b.lid) return;
+      o.s=true;this.c++;o.el.classList.add('s');o.el.setAttribute('aria-label','鮭');bounce(o.el,'pon');sparks(o.el);this.hud();
+    },
+    revert(el){
+      // 厨房が揚げたてを足してくる：渡すまで2秒以上あるバケツの鮭を1つ、チキンに戻す
+      const cand=[];
+      this.cols.forEach(b=>{if(!b.lid&&b.due-el>=2)b.pcs.forEach(o=>{if(o.s)cand.push(o)})});
+      if(!cand.length) return;
+      const o=pick(cand);o.s=false;this.c--;this.rev++;o.el.classList.remove('s');o.el.setAttribute('aria-label','チキン');bounce(o.el,'back');
+      say4(pick(['揚げたて、足しまーす','あれ、鮭？ 入れ替えとこ','チキン、追加でーす']),1100);this.hud();
+    },
+    tick(dt,el){
+      const f=this.cols[0];
+      if(f){
+        if(!f.col.classList.contains('lead')) f.col.classList.add('lead');
+        const left=f.due-el;
+        f.bar.style.transform=`scaleX(${Math.max(0,Math.min(1,left/5)).toFixed(3)})`;
+        // 渡す1秒前にフタをする（もう触れない）
+        if(!f.lid&&left<=1){f.lid=true;f.col.classList.add('lidded')}
+        if(left<=0) this.pickup();
+      }
+      if(el>=this.nextRev){this.revert(el);this.nextRev=el+Math.max(.8,2.2-el*.025)+Math.random()*.5}
+    },
+    pickup(){
+      const b=this.cols.shift(), n=b.pcs.filter(o=>o.s).length, g=this.gen;
+      if(n===PER) this.full++;
+      b.bub.textContent= n===PER?pick(['……鮭？','バケツいっぱいの鮭','予約、チキンでしたよね？'])
+        : n>=5?pick(['鮭のほうが多い…','なんか混ざってる'])
+        : n>=1?pick(['鮭が入ってる…？','チキンと…鮭？']):pick(['わーい、チキン！','予約どおり！']);
+      b.bub.classList.add('on');b.col.classList.remove('lead');b.col.classList.add('gone');this.hud();
+      b.col.animate([{transform:'none',opacity:1},{transform:'translateY(-16px)',opacity:0}],{duration:450,delay:650,easing:'ease-in',fill:'forwards'});
+      setTimeout(()=>{if(g===this.gen&&cur===this) this.removeFront(b)},1100);
+    },
+    removeFront(b){
+      const rest=this.cols.slice(), before=rest.map(x=>x.col.getBoundingClientRect().left);
+      b.col.remove();
+      if(this.made<this.P) this.add(true);
+      rest.forEach((x,i)=>{const dx=before[i]-x.col.getBoundingClientRect().left;if(dx)x.col.animate([{transform:`translateX(${dx}px)`},{transform:'none'}],{duration:280,easing:'ease-out'})});
+      if(running&&!this.cols.length&&this.made>=this.P) finish(this.ratio()>=.8);
+    },
+    timeoutOk(){return this.ratio()>=.8},
+    onEnd(ok){say4(ok?'……今年の予約、ほぼ鮭でした':'ありがとうございましたー',1600);return 1400},
+    result(ok){
+      const r=this.ratio();let lines,title;
+      if(r>=.8){lines=[...shuffle(['予約したの、チキンだったよね…？','バケツいっぱいの鮭','骨付きの鮭、どうやって食べよう']).slice(0,2),pick(COMMON)];
+        title=r>=.95?'クリスマス鮭バケツ職人':'鮭バケツの店';}
+      else if(r>=.4){lines=shuffle(['チキンと鮭の詰め合わせだった','うちのバケツ、半分鮭','手羽先のとなりに、手羽鮭']);title='鶏と鮭の詰め合わせ'}
+      else{lines=shuffle(['予約どおりのチキンだね','バケツ、まだあったかい','どこかに1つだけ鮭があった']);title='いつものクリスマスチキン'}
+      if(this.full===this.P) lines[lines.length-1]='全部のバケツが、鮭だった';
+      else if(this.rev>=6) lines[lines.length-1]='厨房の人、揚げたてを何回も足してた';
+      return {ok,title,lines,stats:[['シャケ化率',Math.round(r*100)+'%'],['鮭バケツ',this.full+' / '+this.P]]};
+    }
+  };
+
+  // ---- ステージ5：スーパー（半額シールが貼られたら、お客の手が届く前に鮭に） ----
+  const shelf=$('shelf'), bubble5=$('bubble5');
+  let b5T=0;
+  function say5(t,ms){bubble5.textContent=t;bubble5.classList.add('on');clearTimeout(b5T);b5T=setTimeout(()=>bubble5.classList.remove('on'),ms||1100)}
+  const HAND=`<svg viewBox="0 0 40 60" aria-hidden="true"><rect x="12" y="30" width="16" height="34" rx="4" fill="#3D5A8A"/><rect x="12" y="30" width="16" height="5" fill="#2C4470"/><circle cx="20" cy="25" r="10" fill="#F1C9A5"/>`
+    +`<rect x="10" y="8" width="4.5" height="15" rx="2.2" fill="#F1C9A5"/><rect x="15.5" y="4" width="4.5" height="17" rx="2.2" fill="#F1C9A5"/><rect x="21" y="4" width="4.5" height="17" rx="2.2" fill="#F1C9A5"/><rect x="26.5" y="8" width="4.5" height="15" rx="2.2" fill="#F1C9A5"/></svg>`;
+  const S5={
+    id:5, name:'スーパー', view:'stSuper', gen:0,
+    setup(){
+      this.gen++;shelf.innerHTML='';this.ok=0;this.bad=0;this.sold=0;this.rev=0;
+      // 半額シールを貼る時刻を最初に全部決める（間隔は1.2秒→0.45秒）。全体＝シールを貼られて売れるパックの数
+      this.sched=[];let t=3,k=0;while(t<=56.5){this.sched.push(t);t+=Math.max(.45,1.2-k*.02)+Math.random()*.2;k++}
+      this.T=this.sched.length;this.ei=0;
+      this.slots=[...Array(12)].map((_,i)=>{
+        const el=document.createElement('div');el.className='mslot';shelf.appendChild(el);
+        const hand=document.createElement('span');hand.className='hand';hand.innerHTML=HAND;
+        const s={el,i,p:null,restock:0,hand,ha:null};this.stock(s,false);el.appendChild(hand);return s;
+      });
+      say5('20時から、タイムセールでーす',1600);this.hud();
+    },
+    draw(o){
+      o.el.classList.toggle('s',o.s);o.el.classList.toggle('stk-on',o.stk);
+      o.el.setAttribute('aria-label',(o.s?o.it.s:o.it.c)+(o.stk?'（半額）':''));
+      o.el.innerHTML=svg(o.it.k,o.s)+`<div class="tag"><span class="nm">${o.s?o.it.s:o.it.c}</span><span class="pr">${o.it.p}</span></div><span class="stk">半額</span>`;
+    },
+    stock(s,anim){
+      const it=pick(ITEMS),b=document.createElement('button');b.type='button';b.className='pack';
+      const o={it,el:b,s:false,stk:false,due:0,gone:false};bindTap(b,()=>this.tap(o));this.draw(o);
+      if(s.hand.parentNode===s.el) s.el.insertBefore(b,s.hand); else s.el.appendChild(b);
+      s.p=o;
+      if(anim) b.animate([{transform:'translateY(-18%)',opacity:0},{transform:'none',opacity:1}],{duration:240,easing:'ease-out'});
+    },
+    ratio(){return this.T?this.ok/this.T:0},
+    hud(){setHud(`売れた鮭 ${this.ok}/${this.T} ・ 売れたチキン ${this.bad}`,this.ratio())},
+    tap(o){
+      if(!running||cur!==this||o.s||o.gone) return;
+      o.s=true;this.draw(o);bounce(o.el,'pon');sparks(o.el);
+    },
+    stick(el){
+      const cand=this.slots.filter(s=>s.p&&!s.p.stk&&!s.p.gone);
+      if(!cand.length) return false;
+      const s=pick(cand),o=s.p;
+      o.stk=true;
+      // シールを貼るとき、売り場の人は中身を見る。鮭なら値札どおりのチキンに戻す
+      if(o.s){o.s=false;this.rev++;say5(pick(['あれ、鮭？ 戻しとこ','値札、チキンだよね']),1000)}
+      else if(Math.random()<.12) say5(pick(['はい、半額でーす','半額シール、貼りまーす']),900);
+      const reach=Math.max(1,1.6-el*.012);o.due=el+reach;this.draw(o);
+      if(s.ha) s.ha.cancel();
+      s.ha=s.hand.animate([{transform:'translateY(105%)'},{transform:'translateY(18%)'}],{duration:reach*1000,easing:'ease-in',fill:'forwards'});
+      return true;
+    },
+    sell(s,o,el){
+      o.gone=true;this.sold++;if(o.s)this.ok++;else this.bad++;
+      const f=document.createElement('span');f.className='sold '+(o.s?'ok':'ng');f.textContent=o.s?'鮭、売れた':'チキン売れた';s.el.appendChild(f);
+      f.animate([{opacity:1,transform:'translate(-50%,0)'},{opacity:0,transform:'translate(-50%,-22px)'}],{duration:800,fill:'forwards'});
+      o.el.animate([{transform:'none',opacity:1},{transform:'translateY(70%)',opacity:0}],{duration:280,easing:'ease-in',fill:'forwards'});
+      if(s.ha) s.ha.cancel();
+      s.ha=s.hand.animate([{transform:'translateY(18%)'},{transform:'translateY(105%)'}],{duration:280,easing:'ease-in',fill:'forwards'});
+      const g=this.gen;setTimeout(()=>{if(g===this.gen){o.el.remove();f.remove()}},820);
+      s.p=null;s.restock=el+1;this.hud();
+      if(this.sold>=this.T) finish(this.ratio()>=.8);
+    },
+    tick(dt,el){
+      while(this.ei<this.sched.length&&el>=this.sched[this.ei]){
+        if(this.stick(el)) this.ei++; else {this.sched[this.ei]=el+.15;break}
+      }
+      for(const s of this.slots){
+        if(!running) return;
+        if(s.p&&s.p.stk&&!s.p.gone&&el>=s.p.due) this.sell(s,s.p,el);
+        else if(!s.p&&s.restock&&el>=s.restock){s.restock=0;this.stock(s,true)}
+      }
+    },
+    timeoutOk(){return this.ratio()>=.8},
+    onEnd(ok){say5(ok?'……今日のお惣菜、ほぼ鮭でした':'本日のタイムセールは終了でーす',1600);return 1400},
+    result(ok){
+      const r=this.ratio();let lines,title;
+      if(r>=.8){lines=[...shuffle(['半額のチキン買ったら、鮭だった','クリスマスのお惣菜、全部鮭','手羽先のパックに、手羽鮭']).slice(0,2),'…まあ、半額だし'];
+        title=r>=.95?'半額シールより速い人':'タイムセールの鮭係';}
+      else if(r>=.4){lines=shuffle(['チキンと鮭、どっちも半額','取ったのはチキンだった','となりの人は鮭を買ってた']);title='鶏と鮭のタイムセール'}
+      else{lines=shuffle(['半額のチキン、買えた','いつものタイムセールだね','1つだけ鮭のパックがあった']);title='いつものタイムセール'}
+      if(r>=.8&&this.rev>=8) lines[1]='売り場の人、何回も鮭を戻してた';
+      return {ok,title,lines,stats:[['シャケ化率',Math.round(r*100)+'%'],['売れた鮭',this.ok+' / '+this.T]]};
+    }
+  };
+
+  // ---- ステージ6：サンタのそり（落ちてくるチキンを、煙突に入る前に鮭に） ----
+  const sky=$('sky'), sleigh=$('sleigh'), town=$('town');
+  const GIFT=`<svg viewBox="0 0 100 80" aria-hidden="true"><rect x="28" y="30" width="44" height="40" rx="4" fill="#3D7A5A"/><rect x="46" y="30" width="8" height="40" fill="#FFCF6E"/><rect x="28" y="44" width="44" height="7" fill="#FFCF6E"/><path d="M50 30 q-16 -16 -19 -3 q4 6 19 3 q15 3 19 -3 q-3 -13 -19 3z" fill="#FFCF6E"/></svg>`;
+  const FALL=['drum','drum','roast','fry','teba','kara'];
+  const S6={
+    id:6, name:'サンタのそり', view:'stSanta',
+    setup(){
+      sky.querySelectorAll('.drop,.fx,.kbanner').forEach(d=>d.remove());
+      town.innerHTML=[0,1,2,3,4].map(i=>`<div class="house" style="height:${48+((i*7)%3)*12}px"><i class="chim"></i><i class="win"></i></div>`).join('');
+      this.measure();
+      // 落とす時刻を最初に全部決める（間隔は0.8秒→0.17秒）。2割はプレゼントの箱（鮭にはできない）。全体＝チキンの数
+      this.drops=[];this.sched=[];let t=1.5,k=0;while(t<=56.5){this.sched.push({t,gift:Math.random()<.2});t+=Math.max(.17,.8-k*.01)+Math.random()*.12;k++}
+      this.T=this.sched.filter(d=>!d.gift).length;this.ei=0;this.drops=[];this.ok=0;this.bad=0;this.done=0;
+      this.sx=60;this.sdir=1;this.place();this.hud();
+    },
+    // 煙突の位置を測る（画面の向きや大きさが変わったときも測り直す）
+    measure(){
+      this.W=sky.clientWidth;this.H=sky.clientHeight;
+      const sr=sky.getBoundingClientRect(),old=this.chims;
+      this.chims=[...town.querySelectorAll('.chim')].map((c,i)=>{const r=c.getBoundingClientRect(),o=old&&old[i]&&old[i].win===c.parentNode.querySelector('.win')?old[i]:{win:c.parentNode.querySelector('.win')};o.x=r.left-sr.left+r.width/2;o.y=r.top-sr.top+6;return o});
+      (this.drops||[]).forEach(d=>{d.x1=d.c.x;d.y1=d.c.y});
+    },
+    place(){sleigh.style.transform=`translate3d(${this.sx.toFixed(1)}px,0,0) scaleX(${this.sdir>0?-1:1})`},
+    ratio(){return this.T?this.ok/this.T:0},
+    hud(){setHud(`届いた鮭 ${this.ok}/${this.T} ・ 届いたチキン ${this.bad}`,this.ratio())},
+    spawn(d,el){
+      const b=document.createElement('button');b.type='button';b.className='drop'+(d.gift?' gift':'');
+      const k=d.gift?null:pick(FALL);
+      b.innerHTML=d.gift?`<span class="in"><span class="pic">${GIFT}</span></span>`:`<span class="in"><span class="pic c">${svg(k,false)}</span><span class="pic sa">${svg(k,true)}</span></span>`;
+      b.setAttribute('aria-label',d.gift?'プレゼント':'チキン');
+      const c=pick(this.chims);
+      const o={el:b,in:b.firstChild,gift:d.gift,s:false,t0:el,D:Math.max(.9,2.2-el*.024),x0:this.sx,y0:44,x1:c.x,y1:c.y,c,wind:el>20?(Math.random()<.5?-1:1)*(10+Math.random()*14):0};
+      bindTap(b,()=>this.tap(o));sky.appendChild(b);this.drops.push(o);this.move(o,el);
+    },
+    move(o,el){
+      const p=Math.min(1,(el-o.t0)/o.D);
+      const x=o.x0+(o.x1-o.x0)*p+o.wind*Math.sin(p*Math.PI*2), y=o.y0+(o.y1-o.y0)*p*p;
+      o.el.style.transform=`translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0)`;return p;
+    },
+    tap(o){
+      if(!running||cur!==this||o.done) return;
+      if(o.gift){bounce(o.in,'back');return}
+      if(o.s) return;
+      o.s=true;o.el.classList.add('s');o.el.setAttribute('aria-label','鮭');bounce(o.in,'pon');
+    },
+    fx(x,y,ok){
+      const f=document.createElement('span');f.className='fx '+(ok?'ok':'ng');f.textContent=ok?'鮭が来た':'チキン';f.style.left=x+'px';f.style.top=y+'px';sky.appendChild(f);
+      f.animate([{opacity:1,transform:'translate(-50%,-100%)'},{opacity:0,transform:'translate(-50%,-180%)'}],{duration:700,fill:'forwards'});setTimeout(()=>f.remove(),720);
+    },
+    tick(dt,el){
+      const sp=90+el*1.2;
+      this.sx+=this.sdir*sp*dt;
+      if(this.sx<50){this.sx=50;this.sdir=1}
+      if(this.sx>this.W-50){this.sx=this.W-50;this.sdir=-1}
+      this.place();
+      while(this.ei<this.sched.length&&el>=this.sched[this.ei].t){this.spawn(this.sched[this.ei],el);this.ei++}
+      this.drops=this.drops.filter(o=>{
+        if(this.move(o,el)<1) return true;
+        o.done=true;o.el.remove();
+        if(!o.gift){
+          this.done++;if(o.s)this.ok++;else this.bad++;
+          this.fx(o.c.x,o.c.y-8,o.s);
+          if(o.s){o.c.win.classList.add('salmon');clearTimeout(o.c.wt);o.c.wt=setTimeout(()=>o.c.win.classList.remove('salmon'),600)}
+          this.hud();
+        }
+        return false;
+      });
+      if(running&&this.ei>=this.sched.length&&!this.drops.length) finish(this.ratio()>=.8);
+    },
+    timeoutOk(){return this.ratio()>=.8},
+    onEnd(ok){
+      const k=document.createElement('div');k.className='kbanner';k.textContent=ok?'メリー・シャケマス！':'メリー・クリスマス';sky.appendChild(k);
+      if(ok) this.chims.forEach(c=>c.win.classList.add('salmon'));
+      return 1600;
+    },
+    result(ok){
+      const r=this.ratio();let lines,title;
+      if(r>=.8){lines=[...shuffle(['煙突から、鮭が降ってきた','サンタさん、今年は鮭だった','くつしたに、骨付きの鮭']).slice(0,2),pick(COMMON)];
+        title=r>=.95?'鮭を配るサンタ':'今夜のサンタは鮭係';}
+      else if(r>=.4){lines=shuffle(['チキンと鮭が、両方届いた','となりの家は鮭だったって','…今年はどっちつかずだね']);title='チキンと鮭のプレゼント'}
+      else{lines=shuffle(['サンタさんから、チキン！','いつものクリスマスだね','1つだけ鮭が届いた家がある']);title='いつものサンタのチキン'}
+      return {ok,title,lines,stats:[['シャケ化率',Math.round(r*100)+'%'],['届いた鮭',this.ok+' / '+this.T]]};
+    }
+  };
+
+  // ---- 結果の共有（画像・X） ----
+  const SITE='https://chicken-shake.pages.dev/', TAG='#チキンをシャケに';
+  const REP={1:'drum',2:'fry',3:'kushi',4:'teba',5:'kara',6:'roast'};
+  let lastR=null;
+  function shareText(r){
+    const head=r.all?'【町中のクリスマスが、シャケに】全6ステージをクリア。':`【${r.title}】STAGE${r.id} ${r.name}　${r.stats[0][0]} ${r.stats[0][1]}`;
+    return `${head}\n「${r.lines[0]}」\n${TAG}\n${SITE}`;
+  }
+  function artImg(k,sal){
+    return new Promise(res=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>res(null);
+      i.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 80" width="500" height="400">${art(k,sal)}</svg>`)});
+  }
+  function rr(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
+  function fit(g,t,x,y,max,size,font){let s=size;do{g.font=font.replace('S',s+'px')}while(g.measureText(t).width>max&&--s>12);g.fillText(t,x,y)}
+  async function makeCard(r){
+    const W=1200,H=630,cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d');
+    const DISP='"Dela Gothic One","Hiragino Sans","Noto Sans JP",sans-serif', BODY='"Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP",sans-serif';
+    const title=r.all?'町中のクリスマスが、シャケに':r.title, stage=r.all?'全6ステージ クリア':`STAGE ${r.id} ・ ${r.name}`, voice=`「${r.lines[0]}」`;
+    const txt='チキンをシャケに→'+title+stage+voice+r.stats.flat().join('')+SITE+TAG;
+    try{await Promise.race([Promise.all([document.fonts.load(`64px ${DISP}`,txt),document.fonts.load(`900 30px ${BODY}`,txt),document.fonts.load(`700 24px ${BODY}`,txt)]),new Promise(res=>setTimeout(res,2500))])}catch(e){}
+    g.fillStyle='#121B29';g.fillRect(0,0,W,H);
+    g.textBaseline='alphabetic';
+    g.fillStyle='#FFF8EC';g.font=`60px ${DISP}`;g.fillText('チキンを',64,132);
+    g.fillStyle='#EE7F55';g.fillText('シャケ',64,206);g.fillStyle='#FFF8EC';g.fillText('に',64+g.measureText('シャケ').width,206);
+    g.fillStyle='#FFCF6E';fit(g,stage,64,272,540,28,`900 S ${BODY}`);
+    g.fillStyle='#FFF8EC';fit(g,title,64,350,540,52,`S ${DISP}`);
+    g.fillStyle='rgba(255,248,236,.85)';fit(g,voice,64,420,540,28,`700 S ${BODY}`);
+    g.fillStyle='rgba(255,248,236,.55)';g.font=`700 22px ${BODY}`;g.fillText(`${TAG}　${SITE.replace('https://','').replace(/\/$/,'')}`,64,580);
+    g.fillStyle='#1B2638';rr(g,650,70,490,490,28);g.fill();
+    if(r.all){
+      const ks=['drum','fry','kushi','teba','roast','katsu'],im=await Promise.all(ks.map(k=>artImg(k,true)));
+      im.forEach((m,i)=>{if(m)g.drawImage(m,672+(i%3)*152,110+((i/3)|0)*150,140,112)});
+      g.fillStyle='#FFCF6E';g.font=`900 26px ${BODY}`;g.textAlign='center';g.fillText('町中のチキンが、ぜんぶ鮭に',895,450);g.textAlign='left';
+    }else{
+      const [a,b]=await Promise.all([artImg(REP[r.id],false),artImg(REP[r.id],true)]);
+      if(a)g.drawImage(a,676,120,170,136);
+      g.fillStyle='#FFCF6E';g.font=`56px ${DISP}`;g.fillText('→',860,210);
+      if(b)g.drawImage(b,930,100,190,152);
+      r.stats.forEach((s,i)=>{
+        const x=680+i*225;g.fillStyle='#24324A';rr(g,x,330,205,170,18);g.fill();
+        g.fillStyle='rgba(255,248,236,.7)';g.font=`700 22px ${BODY}`;g.fillText(s[0],x+20,375);
+        g.fillStyle='#FFF8EC';fit(g,s[1],x+20,455,170,52,`S ${DISP}`);
+      });
+    }
+    return cv;
+  }
+  $('shareImg').addEventListener('click',async()=>{
+    if(!lastR) return;const btn=$('shareImg');btn.disabled=true;btn.textContent='画像を作っています…';
+    const showImg=cv=>{$('shareImgEl').src=cv.toDataURL('image/png');$('shareView').hidden=false};
+    try{
+      const cv=await makeCard(lastR);
+      const blob=await new Promise(res=>cv.toBlob(res,'image/png'));
+      const file=blob&&new File([blob],'chicken-shake.png',{type:'image/png'});
+      let shared=false;
+      // スマホは共有シート、それ以外は画像を表示して保存してもらう
+      if(file&&matchMedia('(pointer:coarse)').matches&&navigator.canShare&&navigator.canShare({files:[file]})){
+        try{await navigator.share({files:[file],text:shareText(lastR)});shared=true}catch(e){if(e&&e.name==='AbortError')shared=true}
+      }
+      if(!shared) showImg(cv);
+    }catch(e){}
+    finally{btn.disabled=false;btn.textContent='画像を共有'}
+  });
+  $('shareClose').addEventListener('click',()=>{$('shareView').hidden=true});
+
+  // ---- ステージの一覧 ----
+  const STAGES={1:S1,2:S3,3:S2,4:S4,5:S5,6:S6};
+  const LIST=[
+    {id:1,name:'精肉店',tw:'ショーケースを、全部いっぺんに'},
+    {id:2,name:'コンビニ',tw:'店員がよそ見しているすきに'},
+    {id:3,name:'商店街',tw:'流れていく屋台を、通りすぎる前に'},
+    {id:4,name:'フライドチキン屋',tw:'予約のバケツを、渡す前に'},
+    {id:5,name:'スーパー',tw:'半額シールが貼られたら、すぐに'},
+    {id:6,name:'サンタのそり',tw:'煙突に入る前に'}
+  ];
+  const KEY='chicken-shake-v1';
+  let cleared={};
+  try{cleared=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){cleared={}}
+  function markClear(id){cleared[id]=1;try{localStorage.setItem(KEY,JSON.stringify(cleared))}catch(e){}}
+  function renderSelect(){
+    const box=$('stageList');box.innerHTML='';
+    LIST.forEach(s=>{
+      const ready=!!STAGES[s.id];
+      const b=document.createElement('button');b.type='button';b.className='stg';b.id='stg'+s.id;b.disabled=!ready;
+      b.innerHTML=`<span class="no">${s.id}</span><span class="t"><b>${s.name}</b><small>${s.tw}</small></span><span class="st">${!ready?'準備中':cleared[s.id]?'クリア':''}</span>`;
+      if(ready) b.addEventListener('click',()=>play(s.id));
+      box.appendChild(b);
+    });
+  }
+
+  // ---- 進行 ----
+  let cur=null, running=false, t0=0, last=0, timeLeft=LIMIT, raf=0;
+  function show(id){['title','howto','select','talk','result','shareView'].forEach(x=>$(x).hidden=x!==id)}
+  function play(n){
+    cur=STAGES[n];
+    document.querySelectorAll('.stage').forEach(s=>s.hidden=s.id!==cur.view);
+    show(null);
+    cur.setup();
+    running=true;t0=last=performance.now();timeLeft=LIMIT;$('time').textContent=LIMIT;
+    raf=requestAnimationFrame(loop);
+  }
+  function loop(now){
+    if(!running) return;
+    const dt=Math.min(.1,(now-last)/1000);last=now;
+    const el=(now-t0)/1000;
+    timeLeft=Math.max(0,LIMIT-el);$('time').textContent=Math.ceil(timeLeft);
+    cur.tick(dt,el,now);
+    if(!running) return;
+    if(timeLeft<=0){finish(cur.timeoutOk());return}
+    raf=requestAnimationFrame(loop);
+  }
+  function finish(ok){
+    if(!running) return;
+    running=false;cancelAnimationFrame(raf);
+    const used=LIMIT-timeLeft, delay=cur.onEnd(ok), r=cur.result(ok,used);
+    const allBefore=LIST.every(s=>cleared[s.id]);
+    if(r.ok) markClear(cur.id);
+    r.id=cur.id;r.name=cur.name;
+    // 全ステージクリア：6つ目をそろえたとき、と、そろったあとに最後のステージをクリアしたとき
+    r.all=r.ok&&LIST.every(s=>cleared[s.id])&&(!allBefore||cur.id===6);
+    setTimeout(()=>talk(r),delay);
+  }
+  function talk(r){
+    const v=$('voices');v.innerHTML='';
+    r.lines.forEach((t,i)=>{const d=document.createElement('div');d.className='voice';d.style.animationDelay=(i*.55)+'s';d.textContent=`「${t}」`;v.appendChild(d)});
+    show('talk');
+    setTimeout(()=>result(r),r.lines.length*550+1700);
+  }
+  function result(r){
+    $('rStage').textContent=`STAGE ${cur.id} ・ ${cur.name}`;
+    $('rTitle').textContent=r.title;
+    $('rL1').textContent=r.stats[0][0];statVal($('r1'),r.stats[0][1]);
+    $('rL2').textContent=r.stats[1][0];statVal($('r2'),r.stats[1][1]);
+    const hasNext=r.ok&&!!STAGES[cur.id+1];
+    $('next').hidden=!hasNext;
+    $('again').className=hasNext?'btn sm sub':'btn sm';$('toSelect').className=$('again').className;
+    $('allclear').hidden=!r.all;
+    lastR=r;$('xpost').href='https://x.com/intent/post?text='+encodeURIComponent(shareText(r));
+    show('result');fitStats();try{document.fonts.ready.then(fitStats)}catch(e){}
+  }
+  // 数字は大きく、単位や「/ 全体」は小さく。それでも枠からはみ出すときは縮める
+  function statVal(b,v){
+    const m=/^([\d.]+)\s*(.*)$/.exec(v);b.textContent='';b.style.fontSize='';
+    const n=document.createElement('span');n.textContent=m?m[1]:v;b.appendChild(n);
+    if(m&&m[2]){const u=document.createElement('span');u.className='u';u.textContent=m[2].replace(/\s+/g,'');b.appendChild(u)}
+  }
+  function fitStats(){
+    {const t=$('rTitle');t.style.fontSize='';let s=parseFloat(getComputedStyle(t).fontSize);while(t.scrollWidth>t.clientWidth+1&&s>16){s-=1;t.style.fontSize=s+'px'}}
+    ['r1','r2'].forEach(id=>{const b=$(id);b.style.fontSize='';let s=parseFloat(getComputedStyle(b).fontSize);
+      while(b.scrollWidth>b.clientWidth+1&&s>16){s-=1;b.style.fontSize=s+'px'}});
+  }
+
+  let lastTouch=0;
+  document.addEventListener('touchend',e=>{const t=e.timeStamp;if(t-lastTouch<350&&!e.target.closest('button,a,input'))e.preventDefault();lastTouch=t},{passive:false});
+  document.addEventListener('dblclick',e=>e.preventDefault());
+  window.addEventListener('resize',()=>{Object.values(lanes).forEach(L=>{L.W=L.el.clientWidth});if(running&&cur===S6)S6.measure()});
+  // アプリを切り替えたり画面を消したりしている間は、時間を止めておく（戻ったときにまとめて進まないように）
+  let pausedAt=0,pausedAnims=[];
+  document.addEventListener('visibilitychange',()=>{
+    if(document.hidden){
+      if(!running||pausedAt) return;
+      pausedAt=performance.now();cancelAnimationFrame(raf);
+      try{pausedAnims=document.getAnimations().filter(a=>a.playState==='running');pausedAnims.forEach(a=>a.pause())}catch(e){pausedAnims=[]}
+    }else if(pausedAt){
+      const d=performance.now()-pausedAt;pausedAt=0;
+      pausedAnims.forEach(a=>{try{a.play()}catch(e){}});pausedAnims=[];
+      if(!running) return;
+      t0+=d;last=performance.now();raf=requestAnimationFrame(loop);
+    }
+  });
+  $('start').addEventListener('click',()=>{renderSelect();show('select')});
+  $('toTitle').addEventListener('click',()=>show('title'));
+  $('howBtn').addEventListener('click',()=>show('howto'));
+  $('howClose').addEventListener('click',()=>show('title'));
+  $('toSelect').addEventListener('click',()=>{renderSelect();show('select')});
+  $('again').addEventListener('click',()=>play(cur.id));
+  $('next').addEventListener('click',()=>play(cur.id+1));
+
+  // タイトルの後ろで見えるように、ステージ1を並べておく
+  S1.setup();clearTimeout(bubbleTimer);bubble.classList.remove('on');
+  show('title');
+})();
+</script>
+</body>
+</html>
